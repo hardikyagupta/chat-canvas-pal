@@ -54,7 +54,8 @@ function SmsTemplateCard({
   showActions?: boolean;
   onEdit: () => void;
 }) {
-  const characters = smsLength(template.body);
+  const international = template.customerType === "international";
+  const characters = smsLength(template.body, template.customerType);
   const act = (action: string) => toast(`${action} “${template.name}” isn't wired up yet.`);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-md border border-[#DDE2EE] bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(23,23,58,0.08)]">
@@ -101,7 +102,13 @@ function SmsTemplateCard({
           </span>
           <span className="h-3 w-px bg-[#DDE2EE]" />
           <span className="truncate">
-            DLT ID: <span className="text-[#17173A]">{template.dltId}</span>
+            {international ? (
+              "International"
+            ) : (
+              <>
+                DLT ID: <span className="text-[#17173A]">{template.dltId}</span>
+              </>
+            )}
           </span>
         </div>
         <div className="mt-1.5 flex items-center gap-3 font-manrope text-[12px] text-[#6F6F8D]">

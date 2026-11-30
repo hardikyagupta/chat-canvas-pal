@@ -1,4 +1,4 @@
-import { variableTokenRe } from "./smsTemplates.data";
+import { variableTokenRe, type SmsCustomerType } from "./smsTemplates.data";
 import { CONTENT_FETCHES, PAYLOAD_EVENTS } from "./smsVariables.data";
 
 /** Primary keys offered under "Recently used" in the preview-user field. */
@@ -34,6 +34,40 @@ const KNOWN_CITY: Record<string, string> = {
   "aarav.mehta@bloomwood.com": "Delhi",
   "neha.kapoor@gmail.com": "Pune",
 };
+/** One profile behind an email id — here the primary key is the mobile number. */
+export interface PreviewRecord {
+  mobile: string;
+  email: string;
+  city: string;
+  productPreference: string;
+  productAffinity: string;
+}
+
+/** Ids that resolve to more than one profile, so the user picks which one to preview. */
+const PREVIEW_RECORDS: Record<string, PreviewRecord[]> = {
+  "john.doe@gmail.com": [
+    { mobile: "90000 55621", email: "john.doe@gmail.com", city: "Mumbai", productPreference: "Scented candle", productAffinity: "High" },
+    { mobile: "90000 55622", email: "john.doe@gmail.com", city: "Pune", productPreference: "Reed diffuser", productAffinity: "Medium" },
+  ],
+};
+
+export const previewRecords = (key: string): PreviewRecord[] => PREVIEW_RECORDS[key.trim().toLowerCase()] ?? [];
+
+/** The context with the chosen record's values laid over the user. */
+export function withRecord(ctx: PreviewContext, record?: PreviewRecord): PreviewContext {
+  if (!record) return ctx;
+  return {
+    ...ctx,
+    user: {
+      ...ctx.user,
+      phone_number: `+91 ${record.mobile}`,
+      city: record.city,
+      product_preference: record.productPreference,
+      product_affinity: record.productAffinity,
+    },
+  };
+}
+
 const PRODUCTS = ["Amber Glow Candle", "Cedar Diffuser", "Linen Throw", "Ceramic Planter", "Oud Room Spray"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -141,9 +175,14 @@ export function renderLiquid(expression: string, ctx: PreviewContext): string {
 }
 
 /** The message as the chosen user would receive it: each variable replaced by its rendered mapping. */
-export function renderBody(body: string, mappings: Record<string, string>, ctx: PreviewContext): string {
+export function renderBody(
+  body: string,
+  mappings: Record<string, string>,
+  ctx: PreviewContext,
+  type?: SmsCustomerType
+): string {
   let tagOrdinal = 0;
-  return body.replace(variableTokenRe(), (token, n: string | undefined) => {
+  return body.replace(variableTokenRe(type), (token, n: string | undefined) => {
     const key = n !== undefined ? n : `#${++tagOrdinal}`;
     const mapping = mappings[key]?.trim();
     return (mapping && renderLiquid(mapping, ctx)) || token;

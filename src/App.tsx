@@ -12,6 +12,7 @@ import AiDashboard from "./pages/AiDashboard";
 import Agents from "./pages/Agents";
 import Settings from "./pages/Settings";
 import Campaigns from "./pages/Campaigns";
+import AudienceContacts from "./pages/AudienceContacts";
 import AudienceSegments from "./pages/AudienceSegments";
 import AnalyticsFunnel from "./pages/AnalyticsFunnel";
 import Products from "./pages/Products";
@@ -47,6 +48,7 @@ const App = () => (
               <Route path="/agents" element={<Agents />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/campaigns" element={<Campaigns />} />
+              <Route path="/audience/all-contacts" element={<AudienceContacts />} />
               <Route path="/audience/segments" element={<AudienceSegments />} />
               <Route path="/analytics/funnel" element={<AnalyticsFunnel />} />
               <Route path="/content/products" element={<Products />} />

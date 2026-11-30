@@ -3,11 +3,14 @@ import { ArrowRight, Check, ChevronDown, Search, TriangleAlert } from "lucide-re
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { RECENT_PREVIEW_USERS } from "./smsPreview.data";
+import { RECENT_PREVIEW_USERS, type PreviewRecord } from "./smsPreview.data";
 import { smsParts } from "./smsTemplates.data";
 import { PAYLOAD_EVENTS } from "./smsVariables.data";
 
 const labelClass = "mb-2 block font-manrope text-[14px] font-semibold text-[#17173A]";
+
+/** Parked for now: the "Preview using" activity picker, for both customer types. */
+const SHOW_PREVIEW_ACTIVITY = false;
 
 /** "Preview using" — pick the user activity whose payload fills {{ payload.… }} variables. */
 function ActivitySelect({ value, onChange }: { value: string; onChange: (key: string) => void }) {
@@ -147,6 +150,63 @@ function UserKeyField({ value, onLoad }: { value: string; onLoad: (key: string) 
   );
 }
 
+const RECORD_COLUMNS = ["Primary key (Mobile)", "Email ID", "City", "Product preference", "Product affinity"];
+
+/** The profiles found for an id; the selected one is what the phone renders. Scrolls sideways in the narrow panel. */
+function RecordTable({
+  records,
+  selected,
+  onSelect,
+}: {
+  records: PreviewRecord[];
+  selected: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <div className="scroll-slim overflow-x-auto rounded-[4px] border border-[#DDE2EE] bg-white shadow-[0_4px_10px_rgba(23,23,58,0.05)]">
+      <table className="w-max min-w-full border-collapse text-left font-manrope">
+        <thead>
+          <tr className="border-b border-[#DDE2EE] text-[12px] leading-[17px] text-[#6F6F8D]">
+            <th className="w-9 px-2 py-3">
+              <span className="sr-only">Selected</span>
+            </th>
+            {RECORD_COLUMNS.map((c) => (
+              <th key={c} className="max-w-[110px] px-2 py-3 font-semibold">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {records.map((r, i) => (
+            <tr
+              key={r.mobile}
+              onClick={() => onSelect(i)}
+              className="cursor-pointer border-b border-[#EDF0F7] text-[13px] font-semibold text-[#17173A] last:border-b-0 hover:bg-[#F5F8FF]"
+            >
+              <td className="px-2 py-3">
+                <input
+                  type="radio"
+                  name="preview-record"
+                  aria-label={`Preview ${r.mobile}`}
+                  checked={i === selected}
+                  onChange={() => onSelect(i)}
+                  className="size-4 cursor-pointer align-middle accent-[#2F68E5]"
+                />
+              </td>
+              {[r.mobile, r.email, r.city, r.productPreference, r.productAffinity].map((v, c) => (
+                <td key={c} className="whitespace-nowrap px-2 py-3">
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /**
  * Controls above the phone preview: which activity's payload to use and which
  * user to render the message for. Loading a user re-renders the preview with
@@ -157,24 +217,34 @@ export default function SmsPreviewSource({
   onActivityChange,
   userKey,
   onUserLoad,
+  records,
+  selectedRecord,
+  onSelectRecord,
 }: {
   activity: string;
   onActivityChange: (key: string) => void;
   userKey: string;
   onUserLoad: (key: string) => void;
+  /** Profiles found for the loaded id, when there's more than one to choose between. */
+  records: PreviewRecord[];
+  selectedRecord: number;
+  onSelectRecord: (index: number) => void;
 }) {
   return (
     <div className="space-y-5 text-left">
-      <div>
-        <label className={labelClass}>Preview using</label>
-        <ActivitySelect value={activity} onChange={onActivityChange} />
-      </div>
+      {SHOW_PREVIEW_ACTIVITY && (
+        <div>
+          <label className={labelClass}>Preview using</label>
+          <ActivitySelect value={activity} onChange={onActivityChange} />
+        </div>
+      )}
       <div>
         <label className={labelClass}>
           Preview for a specific user<span className="text-[#E5484D]"> *</span>
         </label>
         <UserKeyField value={userKey} onLoad={onUserLoad} />
       </div>
+      {records.length > 0 && <RecordTable records={records} selected={selectedRecord} onSelect={onSelectRecord} />}
     </div>
   );
 }
@@ -185,7 +255,18 @@ export default function SmsPreviewSource({
  * allowance the editor counts), or what's still unfilled. Hover explains it. The
  * caller positions it inside an existing gap, so it adds no height of its own.
  */
-export function SmsPreviewEstimate({ text, unfilled, className }: { text: string; unfilled: string[]; className?: string }) {
+export function SmsPreviewEstimate({
+  text,
+  unfilled,
+  dlt = true,
+  className,
+}: {
+  text: string;
+  unfilled: string[];
+  /** Whether the editor's count includes the DLT allowance (Indian templates). */
+  dlt?: boolean;
+  className?: string;
+}) {
   const characters = text.length;
   const parts = smsParts(characters);
   const ok = unfilled.length === 0 && characters > 0;
@@ -213,7 +294,9 @@ export function SmsPreviewEstimate({ text, unfilled, className }: { text: string
       <TooltipContent side="bottom" className="max-w-[280px] rounded-lg border-0 bg-black px-3 py-2 text-white">
         <p className="font-manrope text-xs leading-[18px]">
           {ok
-            ? `Length of the message this user would actually receive, with variables replaced by their values. One SMS part holds 160 characters; longer messages split into parts of 153. The editor counts each variable as 30 (the DLT allowance), so its number can differ.`
+            ? `Length of the message this user would actually receive, with variables replaced by their values. One SMS part holds 160 characters; longer messages split into parts of 153.${
+                dlt ? " The editor counts each variable as 30 (the DLT allowance), so its number can differ." : ""
+              }`
             : unfilled.length > 0
               ? "These variables resolved to nothing for the loaded user — map them to an attribute that user has, or add a default value."
               : "Write a message to see its length for this user."}
