@@ -20,17 +20,25 @@ export const DLT_TEMPLATE_TYPES = [
 
 export type DltTemplateType = (typeof DLT_TEMPLATE_TYPES)[number];
 
+/**
+ * Who the template is sent to. Indian templates follow DLT (a registered ID and type, DLT tags as
+ * variables); international ones have none of that and use numbered [[n]] variables.
+ */
+export type SmsCustomerType = "indian" | "international";
+
 export interface SmsTemplate {
   id: number;
   name: string;
-  /** Registered DLT template ID — what the operator checks the send against. */
+  /** Omitted means Indian. */
+  customerType?: SmsCustomerType;
+  /** Registered DLT template ID — what the operator checks the send against. Empty for international. */
   dltId: string;
   category: SmsCategory;
   dltType?: DltTemplateType;
-  /** {#var#} marks a value filled in per recipient at send time. */
+  /** {#var#} (Indian) or [[n]] (international) marks a value filled in per recipient at send time. */
   body: string;
   /** Liquid expression each {{n}} in the body is filled from. */
-  /** Mapping per variable slot: "1" for {{1}}, "#1" for the first DLT tag, … (see variableSlots). */
+  /** Mapping per variable slot: "1" for [[1]], "#1" for the first DLT tag, … (see variableSlots). */
   variables?: Record<string, string>;
 }
 
@@ -69,7 +77,7 @@ export const smsTemplates: SmsTemplate[] = [
   },
 ];
 
-/** DLT reserves 30 characters for every variable — {{n}} or a DLT tag — whatever it ends up holding. */
+/** DLT reserves 30 characters for every DLT tag, whatever it ends up holding. */
 export const DLT_VAR_LENGTH = 30;
 
 /** DLT placeholder tags (with their short aliases) that stand for a value filled in per recipient. */
@@ -89,19 +97,19 @@ export const DLT_TAGS = [
   "eml",
 ] as const;
 
-/** Parked for now: numbered {{n}} placeholders as variables (with a mapping row each). Only DLT tags count today. */
-const NUMBERED_VARIABLES = false;
-
-/** Matches one variable in a message: a numbered {{n}} (group 1, only when enabled) or a DLT tag (group 2). */
-export const variableTokenRe = () =>
+/**
+ * Matches one variable in a message: a numbered [[n]] (group 1, international templates) or a DLT
+ * tag (group 2, Indian ones). Each customer type recognises only its own kind.
+ */
+export const variableTokenRe = (type: SmsCustomerType = "indian") =>
   new RegExp(
-    `${NUMBERED_VARIABLES ? "\\{\\{(\\d+)\\}\\}" : "(?!)(\\d+)"}|\\{#(${DLT_TAGS.join("|")})#\\}`,
+    type === "international" ? "\\[\\[(\\d+)\\]\\]" : `(?!)(\\d+)|\\{#(${DLT_TAGS.join("|")})#\\}`,
     "g"
   );
 
 /** Every variable token in the text, in order. */
-export function variableTokens(text: string): string[] {
-  return text.match(variableTokenRe()) ?? [];
+export function variableTokens(text: string, type?: SmsCustomerType): string[] {
+  return text.match(variableTokenRe(type)) ?? [];
 }
 
 /**
@@ -133,9 +141,9 @@ export function dltTagTip(tag: string): string | undefined {
 }
 
 export interface VariableSlot {
-  /** Key of its mapping: "1" for {{1}}, "#1" for the first DLT tag in the text, "#2" for the next, … */
+  /** Key of its mapping: "1" for [[1]], "#1" for the first DLT tag in the text, "#2" for the next, … */
   key: string;
-  /** The token as typed, e.g. "{{1}}" or "{#numeric#}". */
+  /** The token as typed, e.g. "[[1]]" or "{#numeric#}". */
   token: string;
   /** The DLT tag's name without the braces, e.g. "url" (empty for a numbered variable). */
   tag: string;
@@ -144,14 +152,14 @@ export interface VariableSlot {
 }
 
 /**
- * The variables a message contains, in the order they appear: one slot per distinct {{n}}
+ * The variables a message contains, in the order they appear: one slot per distinct [[n]]
  * and one per DLT-tag occurrence. Each slot gets a row to map to a value.
  */
-export function variableSlots(body: string): VariableSlot[] {
+export function variableSlots(body: string, type?: SmsCustomerType): VariableSlot[] {
   const slots: VariableSlot[] = [];
   const seenNumbers = new Set<string>();
   let tagOrdinal = 0;
-  for (const m of body.matchAll(variableTokenRe())) {
+  for (const m of body.matchAll(variableTokenRe(type))) {
     if (m[1] !== undefined) {
       if (seenNumbers.has(m[1])) continue;
       seenNumbers.add(m[1]);
@@ -169,9 +177,13 @@ export function variableSlots(body: string): VariableSlot[] {
   return slots;
 }
 
-/** Billable length of a template body, with each variable counted at its DLT size. */
-export function smsLength(body: string): number {
+/**
+ * Billable length of a template body. For Indian templates each DLT variable counts at its DLT
+ * size; international ones have no such allowance, so the text counts as typed.
+ */
+export function smsLength(body: string, type: SmsCustomerType = "indian"): number {
   let length = body.length;
+  if (type === "international") return length;
   for (const v of variableTokens(body)) length += DLT_VAR_LENGTH - v.length;
   return length;
 }

@@ -37,6 +37,7 @@ const items: AudienceItem[] = [
     icon: iconAllContacts,
     inset: "16.55% 6.93%",
     innerInset: "-5.34% -4.15%",
+    route: "/audience/all-contacts",
   },
   { key: "lists", label: "Lists", icon: iconLists, inset: "7.14% 10.71%", innerInset: "-4.17% -4.55%" },
   {
