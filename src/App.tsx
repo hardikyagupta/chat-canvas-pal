@@ -49,6 +49,7 @@ const App = () => (
               <Route path="/settings" element={<Settings />} />
               <Route path="/campaigns" element={<Campaigns />} />
               <Route path="/audience/all-contacts" element={<AudienceContacts />} />
+              <Route path="/audience/all-contacts/contact_preview/:contactNumber" element={<AudienceContacts />} />
               <Route path="/audience/segments" element={<AudienceSegments />} />
               <Route path="/analytics/funnel" element={<AnalyticsFunnel />} />
               <Route path="/content/products" element={<Products />} />

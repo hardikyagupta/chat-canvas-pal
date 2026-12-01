@@ -1,6 +1,25 @@
-import type { ReactNode } from "react";
-import { ShoppingCart } from "lucide-react";
+import type { ComponentType, ReactNode, SVGAttributes } from "react";
+import { Mail, MessageSquare, MessageSquareText, Phone, ShoppingCart, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** A supplied SVG used as a mask, so it takes the text colour like the line icons. */
+const maskIcon = (file: string) =>
+  function MaskIcon({ className }: IconProps) {
+    const mask = `url(/campaign-assets/channels/${file}.svg) center / contain no-repeat`;
+    return <span aria-hidden className={cn("inline-block bg-current", className)} style={{ mask, WebkitMask: mask }} />;
+  };
+
+type IconProps = Pick<SVGAttributes<SVGElement>, "className" | "strokeWidth" | "aria-hidden">;
+
+export const CHANNEL_ICONS: Record<string, ComponentType<IconProps>> = {
+  "App push": Smartphone,
+  Email: Mail,
+  "In-app": maskIcon("inapp-message"),
+  SMS: MessageSquare,
+  "Web push": maskIcon("web-push"),
+  WhatsApp: Phone,
+  RCS: MessageSquareText,
+};
 
 /** White section card with an optional icon + title header. */
 export function Card({

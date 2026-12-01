@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 // Line icons traced from Figma (node 16785:23312, "L2 Old") — stroke uses
 // currentColor so each row can drive its own active/inactive tint.
-function IconCampaigns({ className }: { className?: string }) {
+export function IconCampaigns({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 13.5 13.5" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M2.869 5.824C5.3 3.762 7.764 3.48 9.16 3.583C9.35262 3.59568 9.53408 3.67792 9.67058 3.81442C9.80708 3.95092 9.88932 4.13238 9.902 4.325C10.005 5.722 9.723 8.185 7.662 10.616C7.318 11.021 6.712 11.032 6.39 10.61C5.9 9.965 5.376 9.031 5.376 8.11C4.454 8.11 3.52 7.586 2.876 7.095C2.454 6.774 2.464 6.167 2.869 5.824Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
@@ -12,7 +12,7 @@ function IconCampaigns({ className }: { className?: string }) {
   );
 }
 
-function IconJourney({ className }: { className?: string }) {
+export function IconJourney({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 12.5 13" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M5.5 2H9.25C9.82496 2.00015 10.378 2.22041 10.7957 2.61555C11.2134 3.01069 11.4639 3.55074 11.4959 4.1248C11.5279 4.69887 11.3389 5.26341 10.9677 5.70251C10.5966 6.14161 10.0714 6.42196 9.5 6.486" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
