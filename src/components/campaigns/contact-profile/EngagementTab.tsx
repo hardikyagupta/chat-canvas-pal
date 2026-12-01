@@ -1,20 +1,12 @@
 import { useState, type ReactNode } from "react";
 import {
-  AppWindow,
   Calendar,
   ChevronDown,
   Clock,
   Crown,
   ListFilter,
-  Mail,
-  MessageSquare,
-  MessageSquareText,
-  Monitor,
   MousePointerClick,
-  Phone,
   Search,
-  Smartphone,
-  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import sparkle from "/campaign-assets/ic-sparkle-ai.gif";
@@ -22,17 +14,9 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import IconButton from "@/components/campaigns/IconButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ACTIVITIES, CAMPAIGN_CLICKS, HEATMAP, OLDER_ACTIVITIES, REACHABILITY, type Reach } from "./profile.data";
-import { ActivityList, Card } from "./shared";
+import MessageHistoryCard from "./MessageHistoryCard";
+import { ActivityList, Card, CHANNEL_ICONS } from "./shared";
 
-const CHANNEL_ICONS: Record<string, LucideIcon> = {
-  "App push": Smartphone,
-  Email: Mail,
-  "In-app": AppWindow,
-  SMS: MessageSquare,
-  "Web push": Monitor,
-  WhatsApp: Phone,
-  RCS: MessageSquareText,
-};
 const REACH: Record<Reach, { color: string; label: string }> = {
   yes: { color: "#00C48C", label: "Opted in" },
   no: { color: "#F05C5C", label: "Opted out" },
@@ -167,43 +151,6 @@ export default function EngagementTab() {
         </Card>
       </div>
 
-      <Card icon={<MousePointerClick className="h-4 w-4" />} title="Campaign click performance">
-        <div className="flex gap-3">
-          <span className="self-center font-manrope text-xs text-[#17173A] [writing-mode:vertical-rl] rotate-180">No. of clicks</span>
-          <div className="flex h-[260px] flex-col justify-between py-0 text-right font-manrope text-xs text-[#6F6F8D]">
-            {[10, 8, 6, 4, 2, 0].map((n) => <span key={n} className="-my-2 leading-4">{n}</span>)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="relative h-[260px]">
-              {[0, 20, 40, 60, 80, 100].map((top) => (
-                <span key={top} aria-hidden className="absolute inset-x-0 h-px bg-[#EDF0F7]" style={{ top: `${top}%` }} />
-              ))}
-              <div className="absolute inset-0 flex items-end">
-                {CAMPAIGN_CLICKS.map((c) => (
-                  <div key={c.name} className="flex h-full flex-1 items-end justify-center">
-                    <span
-                      title={`${c.name} (Email): ${c.clicks} clicks`}
-                      className="w-8 rounded-t-[3px] bg-[#2F68E5] transition-opacity hover:opacity-80"
-                      style={{ height: `${c.clicks * 10}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="mt-3 flex">
-              {CAMPAIGN_CLICKS.map((c) => (
-                <span key={c.name} className="flex-1 px-1 text-center font-manrope text-[11px] leading-4 text-[#6F6F8D]">
-                  {c.name}
-                  <br />
-                  (Email)
-                </span>
-              ))}
-            </div>
-            <p className="mt-3 text-center font-manrope text-xs text-[#17173A]">Campaign name</p>
-          </div>
-        </div>
-      </Card>
-
       <section id="profile-timeline" className="scroll-mt-4 rounded-lg border border-[#DDE2EE] bg-white shadow-[0px_5px_10px_0px_rgba(23,23,58,0.05)]">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2EE] px-6 py-3">
           <h2 className="font-manrope text-base font-bold text-[#17173A]">Timeline</h2>
@@ -240,6 +187,45 @@ export default function EngagementTab() {
           )}
         </div>
       </section>
+
+      <MessageHistoryCard />
+
+      <Card icon={<MousePointerClick className="h-4 w-4" />} title="Campaign click performance">
+        <div className="flex gap-3">
+          <span className="self-center font-manrope text-xs text-[#17173A] [writing-mode:vertical-rl] rotate-180">No. of clicks</span>
+          <div className="flex h-[260px] flex-col justify-between py-0 text-right font-manrope text-xs text-[#6F6F8D]">
+            {[10, 8, 6, 4, 2, 0].map((n) => <span key={n} className="-my-2 leading-4">{n}</span>)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="relative h-[260px]">
+              {[0, 20, 40, 60, 80, 100].map((top) => (
+                <span key={top} aria-hidden className="absolute inset-x-0 h-px bg-[#EDF0F7]" style={{ top: `${top}%` }} />
+              ))}
+              <div className="absolute inset-0 flex items-end">
+                {CAMPAIGN_CLICKS.map((c) => (
+                  <div key={c.name} className="flex h-full flex-1 items-end justify-center">
+                    <span
+                      title={`${c.name} (Email): ${c.clicks} clicks`}
+                      className="w-8 rounded-t-[3px] bg-[#2F68E5] transition-opacity hover:opacity-80"
+                      style={{ height: `${c.clicks * 10}%` }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="mt-3 flex">
+              {CAMPAIGN_CLICKS.map((c) => (
+                <span key={c.name} className="flex-1 px-1 text-center font-manrope text-[11px] leading-4 text-[#6F6F8D]">
+                  {c.name}
+                  <br />
+                  (Email)
+                </span>
+              ))}
+            </div>
+            <p className="mt-3 text-center font-manrope text-xs text-[#17173A]">Campaign name</p>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

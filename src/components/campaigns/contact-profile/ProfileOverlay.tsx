@@ -2,18 +2,29 @@ import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CircleUser, PlayCircle, X } from "lucide-react";
 import { toast } from "sonner";
+import ChatInterface, { type SeededTopic } from "@/components/ChatInterface";
+import CoMarketerButton from "@/components/campaigns/CoMarketerButton";
 import EngagementTab from "./EngagementTab";
 import OverviewTab from "./OverviewTab";
 import PropertiesTab from "./PropertiesTab";
+import { PROFILE } from "./profile.data";
 
 const TABS = ["Overview", "Engagement", "User properties"] as const;
 type Tab = (typeof TABS)[number];
+
+/** Opening turn of the Zeno chat, summarised from what the profile shows. */
+const ASK_CUSTOMER: SeededTopic = {
+  prompt: `Tell me about ${PROFILE.name}`,
+  reply: `${PROFILE.name} is a high-engagement ${PROFILE.persona[0].toLowerCase().replace(/s$/, "")} with an affinity for ${PROFILE.affinities.join(" and ").toLowerCase()}. App push is the preferred channel, and activity peaks on Wednesdays between 12 and 2 pm. Total spend is $3,890 at an average order value of $162, with a predicted CLTV of $7,800. Likelihood to add to cart in the next 7 days is high, while likelihood to purchase in 14 days is low.`,
+};
 
 /** Full-screen "Profile details" overlay opened from the All contacts list. */
 export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>("Overview");
   const [toTimeline, setToTimeline] = useState(false);
   const body = useRef<HTMLDivElement>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [enabledAgents, setEnabledAgents] = useState<Set<string>>(new Set());
 
   // Each tab opens at its top, unless "View user timeline" asked for the timeline.
   useEffect(() => {
@@ -63,27 +74,45 @@ export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
                 </Dialog.Close>
               </div>
             </div>
-            <nav className="flex gap-8 pt-3">
-              {TABS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => goTo(t)}
-                  className={`relative min-w-[110px] pb-2.5 text-center font-manrope text-sm ${
-                    t === tab ? "font-bold text-[#2F68E5]" : "font-medium text-[#6F6F8D] hover:text-[#17173A]"
-                  }`}
-                >
-                  {t}
-                  {t === tab && <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[#2F68E5]" />}
-                </button>
-              ))}
-            </nav>
+            <div className="flex items-end justify-between gap-4">
+              <nav className="flex gap-8 pt-3">
+                {TABS.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => goTo(t)}
+                    className={`relative min-w-[110px] pb-2.5 text-center font-manrope text-sm ${
+                      t === tab ? "font-bold text-[#2F68E5]" : "font-medium text-[#6F6F8D] hover:text-[#17173A]"
+                    }`}
+                  >
+                    {t}
+                    {t === tab && <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[#2F68E5]" />}
+                  </button>
+                ))}
+              </nav>
+              <CoMarketerButton label="Ask Zeno about this customer" onClick={() => setChatOpen(true)} className="mb-1.5 shrink-0" />
+            </div>
           </header>
 
-          <div ref={body} className="scroll-slim min-h-0 flex-1 overflow-y-auto px-8 py-6">
-            {tab === "Overview" && <OverviewTab onTab={goTo} />}
-            {tab === "Engagement" && <EngagementTab />}
-            {tab === "User properties" && <PropertiesTab />}
+          <div className="flex min-h-0 flex-1">
+            <div ref={body} className="scroll-slim min-h-0 min-w-0 flex-1 overflow-y-auto px-8 py-6">
+              {tab === "Overview" && <OverviewTab onTab={goTo} />}
+              {tab === "Engagement" && <EngagementTab />}
+              {tab === "User properties" && <PropertiesTab />}
+            </div>
+            {chatOpen && (
+              <aside className="flex h-full w-[474px] max-w-full shrink-0 justify-end overflow-hidden py-2 pr-2">
+                <ChatInterface
+                  initialExpanded={false}
+                  docked
+                  conversationVariant="campaigns"
+                  initialTopic={ASK_CUSTOMER}
+                  enabledAgents={enabledAgents}
+                  setEnabledAgents={setEnabledAgents}
+                  onCloseInterface={() => setChatOpen(false)}
+                />
+              </aside>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

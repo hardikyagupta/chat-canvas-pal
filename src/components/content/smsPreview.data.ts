@@ -1,13 +1,8 @@
 import { variableTokenRe, type SmsCustomerType } from "./smsTemplates.data";
 import { CONTENT_FETCHES, PAYLOAD_EVENTS } from "./smsVariables.data";
 
-/** Primary keys offered under "Recently used" in the preview-user field. */
-export const RECENT_PREVIEW_USERS = [
-  "john.doe@gmail.com",
-  "priya.sharma@gmail.com",
-  "aarav.mehta@bloomwood.com",
-  "neha.kapoor@gmail.com",
-];
+/** Mobile numbers offered under "Recently used" in the preview-user field. */
+export const RECENT_PREVIEW_USERS = ["90000 55621", "98204 17365", "99870 44128", "98111 62093"];
 
 type Row = Record<string, string>;
 
@@ -27,14 +22,7 @@ function hash(s: string): number {
 const pick = <T,>(list: T[], seed: number, salt = 0): T => list[(seed + salt * 7919) % list.length];
 
 const CITIES = ["Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Pune", "Kolkata", "Ahmedabad", "Jaipur"];
-/** Keys whose city is fixed, so a demo with a known id always reads the same. */
-const KNOWN_CITY: Record<string, string> = {
-  "john.doe@gmail.com": "Mumbai",
-  "priya.sharma@gmail.com": "Bengaluru",
-  "aarav.mehta@bloomwood.com": "Delhi",
-  "neha.kapoor@gmail.com": "Pune",
-};
-/** One profile behind an email id — here the primary key is the customer ID. */
+/** One profile behind a mobile number — the primary key is the customer ID. */
 export interface PreviewRecord {
   custId: string;
   mobile: string;
@@ -44,15 +32,29 @@ export interface PreviewRecord {
   productAffinity: string;
 }
 
-/** Ids that resolve to more than one profile, so the user picks which one to preview. */
-const PREVIEW_RECORDS: Record<string, PreviewRecord[]> = {
-  "john.doe@gmail.com": [
-    { custId: "NC - 14736873", mobile: "90000 55621", email: "john.doe@gmail.com", city: "Mumbai", productPreference: "Scented candle", productAffinity: "High" },
-    { custId: "NC - 14739215", mobile: "90000 55622", email: "john.doe@gmail.com", city: "Pune", productPreference: "Reed diffuser", productAffinity: "Medium" },
-  ],
+/** Known profiles, so a demo with a known id always reads the same. A shared mobile gives several. */
+const PROFILES: PreviewRecord[] = [
+  { custId: "NC - 14736873", mobile: "90000 55621", email: "john.doe@gmail.com", city: "Mumbai", productPreference: "Scented candle", productAffinity: "High" },
+  { custId: "NC - 14739215", mobile: "90000 55621", email: "john.doe@gmail.com", city: "Pune", productPreference: "Reed diffuser", productAffinity: "Medium" },
+  { custId: "NC - 14741508", mobile: "98204 17365", email: "priya.sharma@gmail.com", city: "Bengaluru", productPreference: "Linen throw", productAffinity: "High" },
+  { custId: "NC - 14752064", mobile: "99870 44128", email: "aarav.mehta@bloomwood.com", city: "Delhi", productPreference: "Ceramic planter", productAffinity: "Low" },
+  { custId: "NC - 14768392", mobile: "98111 62093", email: "neha.kapoor@gmail.com", city: "Pune", productPreference: "Room spray", productAffinity: "Medium" },
+];
+
+/** Compares ids however they were typed: spacing, dashes, case and a +91 prefix don't matter. */
+export const normalizeKey = (key: string) =>
+  key.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^91(?=\d{10}$)/, "");
+
+const profilesFor = (key: string) => {
+  const id = normalizeKey(key);
+  return PROFILES.filter((p) => normalizeKey(p.mobile) === id || normalizeKey(p.custId) === id);
 };
 
-export const previewRecords = (key: string): PreviewRecord[] => PREVIEW_RECORDS[key.trim().toLowerCase()] ?? [];
+/** The profiles to choose between: only ids that resolve to more than one, or John Doe's, get the table. */
+export const previewRecords = (key: string): PreviewRecord[] => {
+  const found = profilesFor(key);
+  return found.some((p) => p.email === "john.doe@gmail.com") ? found : [];
+};
 
 /** The context with the chosen record's values laid over the user. */
 export function withRecord(ctx: PreviewContext, record?: PreviewRecord): PreviewContext {
@@ -79,21 +81,22 @@ function dateFrom(seed: number, salt: number): string {
   return `${day} ${MONTHS[(seed >> (salt + 3)) % 12]}`;
 }
 
-/** A believable profile for any primary key — name from the id, the rest seeded by it. */
+/** A believable profile for any CUSTID or mobile number; unknown ones are seeded by the id. */
 export function profileFor(key: string): Row {
-  const id = key.trim().toLowerCase();
+  const id = normalizeKey(key);
   const seed = hash(id);
-  const words = id.split("@")[0].split(/[._\-\d]+/).filter(Boolean);
+  const known = profilesFor(key)[0];
+  const words = (known?.email.split("@")[0] ?? "").split(/[._\-\d]+/).filter(Boolean);
   const first = titleCase(words[0] ?? "Customer");
   const last = words[1] ? titleCase(words[1]) : "";
   const orders = 2 + (seed % 23);
   return {
-    email: id,
+    email: known?.email ?? "",
     first_name: first,
     last_name: last,
     name: [first, last].filter(Boolean).join(" "),
-    phone_number: `+91 9${String(seed).padStart(9, "0").slice(-9)}`,
-    city: KNOWN_CITY[id] ?? pick(CITIES, seed),
+    phone_number: known ? `+91 ${known.mobile}` : /^\d{10}$/.test(id) ? `+91 ${id}` : `+91 9${String(seed).padStart(9, "0").slice(-9)}`,
+    city: known?.city ?? pick(CITIES, seed),
     country: "India",
     lifetime_orders: String(orders),
     lifetime_revenue: `Rs.${(orders * (900 + (seed % 1400))).toLocaleString("en-IN")}`,
@@ -120,7 +123,7 @@ function valueFor(field: string, seed: number): string {
 
 /** Everything a template can pull from for one user, optionally with one activity's payload loaded. */
 export function previewContext(userKey: string, activityKey: string): PreviewContext {
-  const seed = hash(userKey.trim().toLowerCase());
+  const seed = hash(normalizeKey(userKey));
   const event = PAYLOAD_EVENTS.find((e) => e.key === activityKey);
   return {
     user: profileFor(userKey),

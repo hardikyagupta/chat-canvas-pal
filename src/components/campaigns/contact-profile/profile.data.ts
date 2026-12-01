@@ -6,6 +6,8 @@
 export const PROFILE = {
   /** Primary key of the listing row that opens this profile (masked there). */
   rowId: "jXXXXXX@gmail.com",
+  /** Profile number used in the profile's URL. */
+  number: "14736873",
   name: "Jatin M",
   initials: "JM",
   customerId: "NC - 6420105",
@@ -132,4 +134,40 @@ export const MESSAGES: { name: string; channel: "email" | "push" }[] = [
   { name: "Weekly Deals Newsletter", channel: "email" },
   { name: "Flash Sale Alert", channel: "push" },
   { name: "Limited time offer", channel: "push" },
+];
+
+export type MessageEvent = {
+  channel: string;
+  event: string;
+  time: string;
+  campaign: string;
+  source: "Campaign" | "Journey";
+  message: string;
+  destination: string;
+};
+
+const message = (
+  channel: string,
+  event: string,
+  time: string,
+  campaign: string,
+  sent: string,
+  destination: string,
+  source: MessageEvent["source"] = "Campaign"
+): MessageEvent => ({
+  channel,
+  event,
+  time,
+  campaign,
+  source,
+  message: sent,
+  destination,
+});
+
+export const MESSAGE_HISTORY: MessageEvent[] = [
+  message("App push", "Clicked", "Jan 21, 2026 04:00 PM", "Weekend sale", "Variant A", "iPhone 15 Pro"),
+  message("App push", "Sent", "Jan 21, 2026 12:00 PM", "Weekend sale", "Variant A", "iPhone 15 Pro"),
+  message("Email", "Opened", "Jan 15, 2026 02:12 PM", "New arrivals alert", "Variant B", "jatin.m@gmail.com"),
+  message("Email", "Delivered", "Jan 15, 2026 02:00 PM", "New arrivals alert", "Variant B", "jatin.m@gmail.com"),
+  message("In-app", "Viewed", "Jan 09, 2026 07:45 PM", "Festive shoppers sale", "Step 2", "iPhone 15 Pro", "Journey"),
 ];

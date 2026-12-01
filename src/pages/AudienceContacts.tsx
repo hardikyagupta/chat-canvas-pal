@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Download, Info, ListFilter, RefreshCw, Search, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import L1Nav from "@/components/campaigns/L1Nav";
@@ -20,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const nf = new Intl.NumberFormat("en-US");
+const LIST_PATH = "/audience/all-contacts";
 
 const TABS = [
   { key: "identified", label: "Identified", total: IDENTIFIED_TOTAL, primaryKey: "EMAIL", rows: identifiedContacts },
@@ -44,7 +46,12 @@ export default function AudienceContacts() {
   // Attributes a contact must have a value for to stay listed.
   const [required, setRequired] = useState<Set<ContactColumnKey>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  // The open profile lives in the URL, so it can be linked to and Back closes it.
+  const { contactNumber } = useParams();
+  const navigate = useNavigate();
+  const fromList = Boolean(useLocation().state?.fromList);
+  const openProfile = () => navigate(`${LIST_PATH}/contact_preview/${PROFILE.number}`, { state: { fromList: true } });
+  const closeProfile = () => (fromList ? navigate(-1) : navigate(LIST_PATH, { replace: true }));
 
   const current = TABS.find((t) => t.key === tab)!;
   const columns = CONTACT_COLUMNS.filter((c) => !hidden.has(c.key));
@@ -275,7 +282,7 @@ export default function AudienceContacts() {
                   <div
                     key={r.id}
                     // Only the contact with profile details opens one.
-                    onClick={r.id === PROFILE.rowId ? () => setProfileOpen(true) : undefined}
+                    onClick={r.id === PROFILE.rowId ? openProfile : undefined}
                     className={cn(
                       "group grid min-h-[64px] items-center border-b border-[#EDF0F7] bg-white transition-colors last:border-b-0 hover:bg-[#F5F8FF]",
                       r.id === PROFILE.rowId && "cursor-pointer"
@@ -311,7 +318,9 @@ export default function AudienceContacts() {
         </div>
       </div>
 
-      {profileOpen && <ProfileOverlay onClose={() => setProfileOpen(false)} />}
+      {contactNumber === PROFILE.number && <ProfileOverlay onClose={closeProfile} />}
+      {/* Numbers with no profile fall back to the list. */}
+      {contactNumber && contactNumber !== PROFILE.number && <Navigate to={LIST_PATH} replace />}
     </div>
   );
 }
