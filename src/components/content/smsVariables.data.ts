@@ -1,8 +1,5 @@
 import { USER_ATTRIBUTES } from "@/components/campaigns/campaign-creation/ConditionAttributePicker";
 
-/** Most variables one SMS template can carry. */
-export const MAX_SMS_VARIABLES = 10;
-
 export type VariableSource = "attribute" | "payload" | "fetch";
 
 export interface VariableField {

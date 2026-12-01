@@ -9,7 +9,6 @@ import CampaignCreationStepper, { type Step } from "@/components/campaigns/campa
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { previewContext, previewRecords, renderBody, withRecord } from "./smsPreview.data";
-import { MAX_SMS_VARIABLES } from "./smsVariables.data";
 import {
   DLT_TEMPLATE_TYPES,
   DLT_VAR_LENGTH,
@@ -17,6 +16,7 @@ import {
   smsParts,
   dltTagTip,
   variableSlots,
+  INTL_VARIABLE,
   variableTokens,
   type DltTemplateType,
   type SmsCustomerType,
@@ -45,16 +45,10 @@ const CUSTOMER_TYPES: { id: SmsCustomerType; label: string }[] = [
   { id: "international", label: "International customer" },
 ];
 
-const VARIABLE_RE = /\[\[(\d+)\]\]/g;
 /** Liquid typed straight into the message: any {{ … }} that isn't a plain {{n}} variable, or a {% … %} tag. */
 const STRAY_LIQUID_RE = /\{\{(?!\d+\}\})[^}]*\}\}|\{%[\s\S]*?%\}/g;
-/** International messages mark variables with [[n]], so every {{ … }} there is stray. */
+/** International messages mark variables with {#var#}, so every {{ … }} there is stray. */
 const STRAY_LIQUID_INTL_RE = /\{\{[^}]*\}\}|\{%[\s\S]*?%\}/g;
-/** Distinct variable numbers used in the message, ascending. */
-function variablesIn(body: string): number[] {
-  return [...new Set([...body.matchAll(VARIABLE_RE)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-}
-
 const labelClass = "mb-2 block font-manrope text-[14px] font-semibold text-[#17173A]";
 const fieldClass =
   "h-[46px] w-full rounded-[4px] border bg-[#F7F7F9] px-4 font-manrope text-[14px] text-[#17173A] outline-none transition-colors placeholder:text-[#A0A0B0] focus:bg-white";
@@ -349,17 +343,26 @@ export default function CreateSmsTemplateOverlay({
   // Variables still showing as tags after rendering had no value for the loaded user.
   const unfilled = loadedPreview ? [...new Set(variableTokens(previewBody, customerType))] : [];
   const unmapped = slots.filter((v) => !mappings[v.key]?.trim());
-  const remaining = MAX_SMS_VARIABLES - slots.length;
 
-  // Drops the next unused [[n]] at the cursor (or over the selection).
+  // Drops a {#var#} at the cursor (or over the selection).
   const addVariable = () => {
     const el = bodyRef.current;
-    if (remaining <= 0) return;
-    const token = `[[${Math.max(0, ...variablesIn(body)) + 1}]]`;
     const start = el?.selectionStart ?? body.length;
     const end = el?.selectionEnd ?? body.length;
-    setBody(body.slice(0, start) + token + body.slice(end));
-    caretRef.current = start + token.length;
+    // Mappings go by position, so those after the cursor move along with their variables.
+    const before = variableTokens(body.slice(0, start), customerType).length;
+    const replaced = variableTokens(body.slice(start, end), customerType).length;
+    setMappings(
+      Object.fromEntries(
+        Object.entries(mappings).flatMap(([key, value]) => {
+          const n = Number(key.slice(1));
+          if (n <= before) return [[key, value]];
+          return n <= before + replaced ? [] : [[`#${n + 1 - replaced}`, value]];
+        })
+      )
+    );
+    setBody(body.slice(0, start) + INTL_VARIABLE + body.slice(end));
+    caretRef.current = start + INTL_VARIABLE.length;
   };
 
   // Put the caret back after the inserted tag once the new text has rendered.
@@ -411,7 +414,11 @@ export default function CreateSmsTemplateOverlay({
           <section className="rounded-[4px] border border-[#DDE2EE] bg-white p-6">
             <h2 className="font-manrope text-[22px] font-bold text-[#17173A]">Template details</h2>
             <div className="mt-6 max-w-[880px]">
-              <fieldset className="mb-8">
+              <div className="mb-8 w-fit rounded-[4px] border border-dotted border-[#C3CAD9] px-4 py-3">
+              <p className="mb-3 font-manrope text-[12px] leading-[18px] text-[#6F6F8D]">
+                Note: This option is included for prototype purposes only and has not yet been implemented in the UI.
+              </p>
+              <fieldset>
                 <legend className={labelClass}>
                   Customer type
                   <Required />
@@ -441,6 +448,7 @@ export default function CreateSmsTemplateOverlay({
                   ))}
                 </div>
               </fieldset>
+              </div>
 
               <label className={labelClass}>
                 Template name
@@ -536,7 +544,7 @@ export default function CreateSmsTemplateOverlay({
                   ref={bodyRef}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder={international ? "Type your message. Use [[1]], [[2]] … for variables." : undefined}
+                  placeholder={international ? "Type your message here." : undefined}
                   className="block h-[180px] w-full resize-none bg-transparent p-4 font-manrope text-[15px] leading-[23px] text-[#17173A] outline-none"
                 />
                 <div className="flex items-center justify-between gap-6 border-t border-[#DDE2EE] px-5 py-4">
@@ -576,9 +584,9 @@ export default function CreateSmsTemplateOverlay({
 
               {/* Indian templates take their variables from DLT tags typed in the message instead. */}
               {international && (
-                <DsButton variant="tertiary" onClick={addVariable} disabled={remaining <= 0} className="mt-4 uppercase">
+                <DsButton variant="tertiary" onClick={addVariable} className="mt-4 uppercase">
                   <Plus />
-                  Add variable ({remaining})
+                  Add variable
                 </DsButton>
               )}
 

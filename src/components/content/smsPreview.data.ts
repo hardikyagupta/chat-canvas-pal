@@ -34,8 +34,9 @@ const KNOWN_CITY: Record<string, string> = {
   "aarav.mehta@bloomwood.com": "Delhi",
   "neha.kapoor@gmail.com": "Pune",
 };
-/** One profile behind an email id — here the primary key is the mobile number. */
+/** One profile behind an email id — here the primary key is the customer ID. */
 export interface PreviewRecord {
+  custId: string;
   mobile: string;
   email: string;
   city: string;
@@ -46,8 +47,8 @@ export interface PreviewRecord {
 /** Ids that resolve to more than one profile, so the user picks which one to preview. */
 const PREVIEW_RECORDS: Record<string, PreviewRecord[]> = {
   "john.doe@gmail.com": [
-    { mobile: "90000 55621", email: "john.doe@gmail.com", city: "Mumbai", productPreference: "Scented candle", productAffinity: "High" },
-    { mobile: "90000 55622", email: "john.doe@gmail.com", city: "Pune", productPreference: "Reed diffuser", productAffinity: "Medium" },
+    { custId: "NC - 14736873", mobile: "90000 55621", email: "john.doe@gmail.com", city: "Mumbai", productPreference: "Scented candle", productAffinity: "High" },
+    { custId: "NC - 14739215", mobile: "90000 55622", email: "john.doe@gmail.com", city: "Pune", productPreference: "Reed diffuser", productAffinity: "Medium" },
   ],
 };
 
@@ -182,9 +183,8 @@ export function renderBody(
   type?: SmsCustomerType
 ): string {
   let tagOrdinal = 0;
-  return body.replace(variableTokenRe(type), (token, n: string | undefined) => {
-    const key = n !== undefined ? n : `#${++tagOrdinal}`;
-    const mapping = mappings[key]?.trim();
+  return body.replace(variableTokenRe(type), (token) => {
+    const mapping = mappings[`#${++tagOrdinal}`]?.trim();
     return (mapping && renderLiquid(mapping, ctx)) || token;
   });
 }

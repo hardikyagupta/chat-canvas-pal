@@ -150,9 +150,9 @@ function UserKeyField({ value, onLoad }: { value: string; onLoad: (key: string) 
   );
 }
 
-const RECORD_COLUMNS = ["Primary key (Mobile)", "Email ID", "City", "Product preference", "Product affinity"];
+const RECORD_COLUMNS = ["Primary key (CUSTID)", "Mobile", "Email ID"];
 
-/** The profiles found for an id; the selected one is what the phone renders. Scrolls sideways in the narrow panel. */
+/** The profiles found for an id; the selected one is what the phone renders. Scrolls sideways if the panel is too narrow. */
 function RecordTable({
   records,
   selected,
@@ -171,7 +171,7 @@ function RecordTable({
               <span className="sr-only">Selected</span>
             </th>
             {RECORD_COLUMNS.map((c) => (
-              <th key={c} className="max-w-[110px] px-2 py-3 font-semibold">
+              <th key={c} className="whitespace-nowrap px-2 py-3 font-semibold">
                 {c}
               </th>
             ))}
@@ -180,7 +180,7 @@ function RecordTable({
         <tbody>
           {records.map((r, i) => (
             <tr
-              key={r.mobile}
+              key={r.custId}
               onClick={() => onSelect(i)}
               className="cursor-pointer border-b border-[#EDF0F7] text-[13px] font-semibold text-[#17173A] last:border-b-0 hover:bg-[#F5F8FF]"
             >
@@ -188,13 +188,13 @@ function RecordTable({
                 <input
                   type="radio"
                   name="preview-record"
-                  aria-label={`Preview ${r.mobile}`}
+                  aria-label={`Preview ${r.custId}`}
                   checked={i === selected}
                   onChange={() => onSelect(i)}
                   className="size-4 cursor-pointer align-middle accent-[#2F68E5]"
                 />
               </td>
-              {[r.mobile, r.email, r.city, r.productPreference, r.productAffinity].map((v, c) => (
+              {[r.custId, r.mobile, r.email].map((v, c) => (
                 <td key={c} className="whitespace-nowrap px-2 py-3">
                   {v}
                 </td>
