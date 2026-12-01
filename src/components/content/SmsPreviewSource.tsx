@@ -3,7 +3,7 @@ import { ArrowRight, Check, ChevronDown, Search, TriangleAlert } from "lucide-re
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { RECENT_PREVIEW_USERS, type PreviewRecord } from "./smsPreview.data";
+import { normalizeKey, RECENT_PREVIEW_USERS, type PreviewRecord } from "./smsPreview.data";
 import { smsParts } from "./smsTemplates.data";
 import { PAYLOAD_EVENTS } from "./smsVariables.data";
 
@@ -80,7 +80,7 @@ function ActivitySelect({ value, onChange }: { value: string; onChange: (key: st
   );
 }
 
-/** "Preview for a specific user" — a primary key (email) with recents; only the arrow button loads that user into the preview. */
+/** "Preview for a specific user" — a CUSTID or mobile number, with recents; only the arrow button loads that user into the preview. */
 function UserKeyField({ value, onLoad }: { value: string; onLoad: (key: string) => void }) {
   const [text, setText] = useState(value);
   const [focused, setFocused] = useState(false);
@@ -102,7 +102,7 @@ function UserKeyField({ value, onLoad }: { value: string; onLoad: (key: string) 
   };
 
   const q = text.trim().toLowerCase();
-  const recents = RECENT_PREVIEW_USERS.filter((u) => !q || u.includes(q));
+  const recents = RECENT_PREVIEW_USERS.filter((u) => !q || normalizeKey(u).includes(normalizeKey(q)));
   const ready = text.trim().length > 0;
 
   return (
@@ -111,7 +111,7 @@ function UserKeyField({ value, onLoad }: { value: string; onLoad: (key: string) 
         value={text}
         onChange={(e) => setText(e.target.value)}
         onFocus={() => setFocused(true)}
-        placeholder="Enter primary key"
+        placeholder="Enter CUSTID or mobile number"
         aria-label="Primary key of the user to preview"
         className={cn(
           "h-[46px] min-w-0 flex-1 rounded-[4px] border bg-[#F7F7F9] px-4 font-manrope text-[14px] text-[#17173A] outline-none transition-colors placeholder:text-[#A0A0B0]",
