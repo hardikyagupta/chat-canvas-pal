@@ -7,7 +7,7 @@ import TopNav from "@/components/campaigns/TopNav";
 import IconButton from "@/components/campaigns/IconButton";
 import Pagination from "@/components/campaigns/Pagination";
 import ProfileOverlay from "@/components/campaigns/contact-profile/ProfileOverlay";
-import { PROFILE } from "@/components/campaigns/contact-profile/profile.data";
+import { PROFILES } from "@/components/campaigns/contact-profile/profile.data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -50,7 +50,9 @@ export default function AudienceContacts() {
   const { contactNumber } = useParams();
   const navigate = useNavigate();
   const fromList = Boolean(useLocation().state?.fromList);
-  const openProfile = () => navigate(`${LIST_PATH}/contact_preview/${PROFILE.number}`, { state: { fromList: true } });
+  const openProfile = (number: string) => navigate(`${LIST_PATH}/contact_preview/${number}`, { state: { fromList: true } });
+  const profileFor = (rowId: string) => PROFILES.find((p) => p.profile.rowId === rowId);
+  const openData = PROFILES.find((p) => p.profile.number === contactNumber);
   const closeProfile = () => (fromList ? navigate(-1) : navigate(LIST_PATH, { replace: true }));
 
   const current = TABS.find((t) => t.key === tab)!;
@@ -282,15 +284,15 @@ export default function AudienceContacts() {
                   <div
                     key={r.id}
                     // Only the contact with profile details opens one.
-                    onClick={r.id === PROFILE.rowId ? openProfile : undefined}
+                    onClick={profileFor(r.id) ? () => openProfile(profileFor(r.id)!.profile.number) : undefined}
                     className={cn(
                       "group grid min-h-[64px] items-center border-b border-[#EDF0F7] bg-white transition-colors last:border-b-0 hover:bg-[#F5F8FF]",
-                      r.id === PROFILE.rowId && "cursor-pointer"
+                      profileFor(r.id) && "cursor-pointer"
                     )}
                     style={{ gridTemplateColumns: grid }}
                   >
                     <div className="sticky left-0 z-10 flex h-full min-w-0 items-center border-r border-[#EDF0F7] bg-white px-5 group-hover:bg-[#F5F8FF]">
-                      {r.id === PROFILE.rowId ? (
+                      {profileFor(r.id) ? (
                         // A real button, so the profile is reachable by keyboard.
                         <button type="button" title={r.id} className="truncate font-manrope text-[13px] font-semibold tracking-[0.29px] text-[#17173A] hover:underline">
                           {r.id}
@@ -318,9 +320,9 @@ export default function AudienceContacts() {
         </div>
       </div>
 
-      {contactNumber === PROFILE.number && <ProfileOverlay onClose={closeProfile} />}
+      {openData && <ProfileOverlay key={openData.profile.number} data={openData} onClose={closeProfile} />}
       {/* Numbers with no profile fall back to the list. */}
-      {contactNumber && contactNumber !== PROFILE.number && <Navigate to={LIST_PATH} replace />}
+      {contactNumber && !openData && <Navigate to={LIST_PATH} replace />}
     </div>
   );
 }
