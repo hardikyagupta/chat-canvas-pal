@@ -514,7 +514,7 @@ export default function CreateSmsTemplateOverlay({
             </div>
           </section>
         ) : (
-          <div className="grid grid-cols-[minmax(0,6fr)_minmax(0,4fr)] items-start gap-8">
+          <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-start gap-8">
             <section className="rounded-[4px] border border-[#DDE2EE] bg-white p-6">
               <h2 className="font-manrope text-[22px] font-bold text-[#17173A]">Create template</h2>
 

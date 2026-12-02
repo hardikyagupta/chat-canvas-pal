@@ -150,7 +150,7 @@ function UserKeyField({ value, onLoad }: { value: string; onLoad: (key: string) 
   );
 }
 
-const RECORD_COLUMNS = ["Primary key (CUSTID)", "Mobile", "Email ID"];
+const RECORD_COLUMNS = ["Primary key (CUSTID)", "Mobile"];
 
 /** The profiles found for an id; the selected one is what the phone renders. Scrolls sideways if the panel is too narrow. */
 function RecordTable({
@@ -166,12 +166,12 @@ function RecordTable({
     <div className="scroll-slim overflow-x-auto rounded-[4px] border border-[#DDE2EE] bg-white shadow-[0_4px_10px_rgba(23,23,58,0.05)]">
       <table className="w-max min-w-full border-collapse text-left font-manrope">
         <thead>
-          <tr className="border-b border-[#DDE2EE] text-[12px] leading-[17px] text-[#6F6F8D]">
-            <th className="w-9 px-2 py-3">
+          <tr className="border-b border-[#DDE2EE] text-[11px] leading-[16px] text-[#6F6F8D]">
+            <th className="w-9 px-2 py-2">
               <span className="sr-only">Selected</span>
             </th>
             {RECORD_COLUMNS.map((c) => (
-              <th key={c} className="whitespace-nowrap px-2 py-3 font-semibold">
+              <th key={c} className="whitespace-nowrap px-2 py-2 font-semibold">
                 {c}
               </th>
             ))}
@@ -182,9 +182,9 @@ function RecordTable({
             <tr
               key={r.custId}
               onClick={() => onSelect(i)}
-              className="cursor-pointer border-b border-[#EDF0F7] text-[13px] font-semibold text-[#17173A] last:border-b-0 hover:bg-[#F5F8FF]"
+              className="cursor-pointer border-b border-[#EDF0F7] text-[12px] font-semibold text-[#17173A] last:border-b-0 hover:bg-[#F5F8FF]"
             >
-              <td className="px-2 py-3">
+              <td className="px-2 py-2">
                 <input
                   type="radio"
                   name="preview-record"
@@ -194,8 +194,8 @@ function RecordTable({
                   className="size-4 cursor-pointer align-middle accent-[#2F68E5]"
                 />
               </td>
-              {[r.custId, r.mobile, r.email].map((v, c) => (
-                <td key={c} className="whitespace-nowrap px-2 py-3">
+              {[r.custId, r.mobile].map((v, c) => (
+                <td key={c} className="whitespace-nowrap px-2 py-2">
                   {v}
                 </td>
               ))}

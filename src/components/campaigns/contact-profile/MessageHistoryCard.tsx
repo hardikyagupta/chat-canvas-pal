@@ -1,10 +1,17 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, History, Info, ListFilter } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  History,
+  Info,
+  ListFilter,
+} from "lucide-react";
 import { toast } from "sonner";
 import { IconCampaigns, IconJourney } from "@/components/campaigns/EngageL2";
 import IconButton from "@/components/campaigns/IconButton";
-import { MESSAGE_HISTORY, type MessageEvent } from "./profile.data";
-import { Card, CHANNEL_ICONS, LinkButton } from "./shared";
+import { type MessageEvent } from "./profile.data";
+import { useProfile } from "./ProfileContext";
+import { AnonTag, Card, CHANNEL_ICONS, LinkButton } from "./shared";
 
 const COLUMNS: { key: keyof MessageEvent; label: string }[] = [
   { key: "channel", label: "Channel" },
@@ -17,9 +24,13 @@ const COLUMNS: { key: keyof MessageEvent; label: string }[] = [
 
 /** Messages sent to this contact, newest first; only Time can be re-ordered. */
 export default function MessageHistoryCard() {
+  const { messageHistory } = useProfile();
   const [oldestFirst, setOldestFirst] = useState(false);
 
-  const rows = [...MESSAGE_HISTORY].sort((a, b) => (Date.parse(a.time) - Date.parse(b.time)) * (oldestFirst ? 1 : -1));
+  const rows = [...messageHistory].sort(
+    (a, b) =>
+      (Date.parse(a.time) - Date.parse(b.time)) * (oldestFirst ? 1 : -1),
+  );
   const SortIcon = oldestFirst ? ChevronUp : ChevronDown;
 
   return (
@@ -27,7 +38,11 @@ export default function MessageHistoryCard() {
       icon={<History className="h-4 w-4" />}
       title="Message history"
       action={
-        <IconButton label="Filter message history" className="ml-auto" onClick={() => toast("Message history filters will open here.")}>
+        <IconButton
+          label="Filter message history"
+          className="ml-auto"
+          onClick={() => toast("Message history filters will open here.")}
+        >
           <ListFilter className="h-4 w-4" strokeWidth={1.8} />
         </IconButton>
       }
@@ -43,13 +58,26 @@ export default function MessageHistoryCard() {
               {COLUMNS.map((c) => (
                 <th
                   key={c.key}
-                  aria-sort={c.key === "time" ? (oldestFirst ? "ascending" : "descending") : undefined}
+                  aria-sort={
+                    c.key === "time"
+                      ? oldestFirst
+                        ? "ascending"
+                        : "descending"
+                      : undefined
+                  }
                   className="whitespace-nowrap px-3 py-3 text-xs font-bold text-[#6F6F8D] first:pl-0"
                 >
                   {c.key === "time" ? (
-                    <button type="button" onClick={() => setOldestFirst((o) => !o)} className="flex items-center gap-1 font-bold hover:text-[#17173A]">
+                    <button
+                      type="button"
+                      onClick={() => setOldestFirst((o) => !o)}
+                      className="flex items-center gap-1 font-bold hover:text-[#17173A]"
+                    >
                       {c.label}
-                      <SortIcon aria-hidden className="h-3.5 w-3.5 text-[#17173A]" />
+                      <SortIcon
+                        aria-hidden
+                        className="h-3.5 w-3.5 text-[#17173A]"
+                      />
                     </button>
                   ) : (
                     c.label
@@ -61,23 +89,47 @@ export default function MessageHistoryCard() {
           <tbody>
             {rows.map((r) => {
               const ChannelIcon = CHANNEL_ICONS[r.channel];
-              const SourceIcon = r.source === "Journey" ? IconJourney : IconCampaigns;
+              const SourceIcon =
+                r.source === "Journey" ? IconJourney : IconCampaigns;
               return (
-                <tr key={`${r.time}-${r.event}`} className="border-b border-[#EDF0F7] text-[13px] font-medium text-[#17173A] last:border-0">
+                <tr
+                  key={`${r.time}-${r.event}`}
+                  className="border-b border-[#EDF0F7] text-[13px] font-medium text-[#17173A] last:border-0"
+                >
                   <td className="px-3 py-3 first:pl-0">
                     <span className="flex items-center gap-2 whitespace-nowrap">
-                      <ChannelIcon aria-hidden className="h-4 w-4 shrink-0 text-[#6F6F8D]" strokeWidth={1.8} />
+                      <ChannelIcon
+                        aria-hidden
+                        className="h-4 w-4 shrink-0 text-[#6F6F8D]"
+                        strokeWidth={1.8}
+                      />
                       {r.channel}
                     </span>
                   </td>
                   <td className="px-3 py-3">{r.event}</td>
-                  <td className="whitespace-nowrap px-3 py-3">{r.time}</td>
+                  <td className="whitespace-nowrap px-3 py-3">
+                    {r.time}
+                    {r.anon && (
+                      <span className="mt-1 block">
+                        <AnonTag id={r.anon} />
+                      </span>
+                    )}
+                  </td>
                   <td className="px-3 py-3">
                     <span className="flex items-center gap-2">
-                      <span role="img" aria-label={r.source} title={r.source} className="shrink-0 text-[#6F6F8D]">
+                      <span
+                        role="img"
+                        aria-label={r.source}
+                        title={r.source}
+                        className="shrink-0 text-[#6F6F8D]"
+                      >
                         <SourceIcon className="h-4 w-4" />
                       </span>
-                      <LinkButton onClick={() => toast(`${r.campaign} will open here.`)}>{r.campaign}</LinkButton>
+                      <LinkButton
+                        onClick={() => toast(`${r.campaign} will open here.`)}
+                      >
+                        {r.campaign}
+                      </LinkButton>
                     </span>
                   </td>
                   <td className="px-3 py-3">{r.message}</td>

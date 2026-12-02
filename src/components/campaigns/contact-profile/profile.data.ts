@@ -3,7 +3,21 @@
  * (Jatin M), transcribed from the "Profile details" Figma frames.
  */
 
-export const PROFILE = {
+export type ProfileSummary = {
+  rowId: string;
+  number: string;
+  name: string;
+  initials: string;
+  customerId: string;
+  summary: [string, string][];
+  insights: { label: string; value: string; trend?: string }[];
+  affinities: string[];
+  traits: string[];
+  persona: string[];
+  propensities: { label: string; level: string; fill: number; color: string; face: string }[];
+};
+
+export const PROFILE: ProfileSummary = {
   /** Primary key of the listing row that opens this profile (masked there). */
   rowId: "jXXXXXX@gmail.com",
   /** Profile number used in the profile's URL. */
@@ -12,11 +26,11 @@ export const PROFILE = {
   initials: "JM",
   customerId: "NC - 6420105",
   summary: [
-    ["Email", "jatin.m@gmail.com"],
+    ["Email (Primary key)", "jatin.m@gmail.com"],
     ["Phone", "+91 - 9167057021"],
     ["City", "Mumbai, India"],
-    ["Last engagement on", "Jan 21, 2026 04:00 PM (App push)"],
-    ["Last purchase on", "Jan 13, 2026 03:27 PM"],
+    ["Date added", "02 December, 2026 01:26 via Activity"],
+    ["Date modified", "02 December, 2026 01:26"],
   ],
   insights: [
     { label: "Predicted CLTV", value: "$7,800" },
@@ -33,14 +47,14 @@ export const PROFILE = {
     { label: "Likely to abandon cart in 14 days", level: "Medium", fill: 0.5, color: "#FFCF5C", face: "😐" },
     { label: "Likely to add to cart in 7 days", level: "High", fill: 0.85, color: "#00C48C", face: "😊" },
   ],
-} as const;
+};
 
 const SPARX = "Bought Sparx Navy Blue SM-2322 Shoes. Delivered to the Mumbai address on file.";
 const UPGRADE = "Upgraded subscription from Monthly to Annual. Registration updated to Premium, which is charged annually.";
 
 export const ACTIVITIES = [
   { title: "Subscription Payment - Flipkart", detail: SPARX, time: "04:21:33 pm" },
-  { title: "Subscription Payment - Grammarly", detail: UPGRADE, time: "04:21:33 pm" },
+  { title: "Subscription Payment - Grammarly", detail: UPGRADE, time: "04:21:33 pm", anon: "43998c8a-ecd2-4fba-a5e3-295ebfcd305a" },
   { title: "Subscription Payment - Flipkart", detail: SPARX, time: "04:21:33 pm" },
   { title: "Subscription Payment - Grammarly", detail: UPGRADE, time: "04:21:33 pm" },
   { title: "Subscription Payment - Flipkart", detail: SPARX, time: "04:21:33 pm" },
@@ -75,16 +89,6 @@ export const HEATMAP: [string, string][] = [
   ["Sat", "MHHLLLLLLMMMLHHHLLH"],
 ];
 
-export const CAMPAIGN_CLICKS = [
-  { name: "Weekly cake release", clicks: 2.3 },
-  { name: "New arrivals alert", clicks: 3.7 },
-  { name: "Weekend sale", clicks: 5.5 },
-  { name: "The sweet tooth campaign", clicks: 7.2 },
-  { name: "What do customers say?", clicks: 8.6 },
-  { name: "VIP exclusive offer", clicks: 9.2 },
-  { name: "Holiday specials", clicks: 10 },
-];
-
 export const PERSONAL: [string, string][] = [
   ["First name", "Jatin"],
   ["Last name", "M"],
@@ -93,7 +97,7 @@ export const PERSONAL: [string, string][] = [
   ["Age", "32"],
 ];
 export const CONTACT: [string, string][] = [
-  ["Email", "jatin.m@gmail.com"],
+  ["Email (Primary key)", "jatin.m@gmail.com"],
   ["Phone", "+91-9167057021"],
   ["Alternate email", "jatin.work@company.com"],
 ];
@@ -130,13 +134,26 @@ export const TECHNOGRAPHICS: Record<"iOS" | "Android" | "Web", [string, string][
 
 export const SEGMENTS = ["High value customers", "VIP members", "Athletic wear enthusiasts", "Email engaged", "Mobile app users"];
 export const JOURNEYS = ["Festive shoppers sale"];
+/** Communication categories the contact has subscribed to. */
+export const SUBSCRIBED_CATEGORIES = ["Product updates newsletter", "Weekly deals", "Order and shipping alerts", "Festive offers"];
 export const MESSAGES: { name: string; channel: "email" | "push" }[] = [
   { name: "Weekly Deals Newsletter", channel: "email" },
   { name: "Flash Sale Alert", channel: "push" },
   { name: "Limited time offer", channel: "push" },
 ];
 
+export type MergedProfile = { id: string; firstSeen: string; source: string; mergedOn: string; events: number };
+
+/** Anonymous profiles that were merged into this contact once it was identified. */
+export const MERGED_PROFILES: MergedProfile[] = [
+  { id: "43998c8a-ecd2-4fba-a5e3-295ebfcd305a", firstSeen: "Oct 02, 2026 11:20 AM", source: "Web · Chrome on Windows", mergedOn: "Nov 12, 2026 03:42 PM", events: 38 },
+  { id: "7b1f3e52-9c04-4d6a-8e17-0f2a5c9d4b61", firstSeen: "Oct 19, 2026 08:05 PM", source: "iOS app · iPhone 15 Pro", mergedOn: "Nov 12, 2026 03:42 PM", events: 21 },
+  { id: "e08d6a91-3b7c-42f5-b1a8-6d94c7e2f035", firstSeen: "Nov 03, 2026 01:12 PM", source: "Web · Safari on iPhone", mergedOn: "Nov 12, 2026 03:42 PM", events: 9 },
+];
+
 export type MessageEvent = {
+  /** Set when the event happened on a profile that was later merged in. */
+  anon?: string;
   channel: string;
   event: string;
   time: string;
@@ -153,8 +170,10 @@ const message = (
   campaign: string,
   sent: string,
   destination: string,
-  source: MessageEvent["source"] = "Campaign"
+  source: MessageEvent["source"] = "Campaign",
+  anon?: string
 ): MessageEvent => ({
+  anon,
   channel,
   event,
   time,
@@ -167,7 +186,162 @@ const message = (
 export const MESSAGE_HISTORY: MessageEvent[] = [
   message("App push", "Clicked", "Jan 21, 2026 04:00 PM", "Weekend sale", "Variant A", "iPhone 15 Pro"),
   message("App push", "Sent", "Jan 21, 2026 12:00 PM", "Weekend sale", "Variant A", "iPhone 15 Pro"),
-  message("Email", "Opened", "Jan 15, 2026 02:12 PM", "New arrivals alert", "Variant B", "jatin.m@gmail.com"),
+  message("Email", "Opened", "Jan 15, 2026 02:12 PM", "New arrivals alert", "Variant B", "jatin.m@gmail.com", "Campaign", "43998c8a-ecd2-4fba-a5e3-295ebfcd305a"),
   message("Email", "Delivered", "Jan 15, 2026 02:00 PM", "New arrivals alert", "Variant B", "jatin.m@gmail.com"),
-  message("In-app", "Viewed", "Jan 09, 2026 07:45 PM", "Festive shoppers sale", "Step 2", "iPhone 15 Pro", "Journey"),
+  message("In-app", "Viewed", "Jan 09, 2026 07:45 PM", "Festive shoppers sale", "Step 2", "iPhone 15 Pro", "Journey", "7b1f3e52-9c04-4d6a-8e17-0f2a5c9d4b61"),
 ];
+
+type Technographics = Record<"iOS" | "Android" | "Web", [string, string][]>;
+type Activity = { title: string; detail: string; time: string; anon?: string };
+
+/** Everything the profile overlay shows for one contact. */
+export type ProfileData = {
+  /** Adds a "Zeno intelligence" tab next to Overview. */
+  zenoTab?: boolean;
+  profile: ProfileSummary;
+  activities: Activity[];
+  olderActivities: Activity[];
+  reachability: { channel: string; reach: Reach; preferred?: boolean }[];
+  heatmap: [string, string][];
+  personal: [string, string][];
+  contact: [string, string][];
+  location: [string, string][];
+  custom: [string, string][];
+  technographics: Technographics;
+  segments: string[];
+  journeys: string[];
+  subscribed: string[];
+  mergedProfiles: MergedProfile[];
+  messageHistory: MessageEvent[];
+};
+
+const JATIN: ProfileData = {
+  profile: PROFILE,
+  activities: ACTIVITIES,
+  olderActivities: OLDER_ACTIVITIES,
+  reachability: REACHABILITY,
+  heatmap: HEATMAP,
+  personal: PERSONAL,
+  contact: CONTACT,
+  location: LOCATION,
+  custom: CUSTOM,
+  technographics: TECHNOGRAPHICS,
+  segments: SEGMENTS,
+  journeys: JOURNEYS,
+  subscribed: SUBSCRIBED_CATEGORIES,
+  mergedProfiles: MERGED_PROFILES,
+  messageHistory: MESSAGE_HISTORY,
+};
+
+const AARAV_PROFILE: ProfileSummary = {
+  rowId: "aXXXXXXXXXXX@example.com",
+  number: "14752064",
+  name: "Aarav Sharma",
+  initials: "AS",
+  customerId: "NC - 7184562",
+  summary: [
+    ["Email (Primary key)", "aarav.sharma@example.com"],
+    ["Phone", "+91 - 9820417365"],
+    ["City", "Mumbai, India"],
+    ["Date added", "02 November, 2026 10:14 via List upload"],
+    ["Date modified", "28 November, 2026 18:42"],
+  ],
+  insights: [
+    { label: "Predicted CLTV", value: "$4,200" },
+    { label: "CLTV", value: "$2,950", trend: "9.6%" },
+    { label: "Total spend", value: "$2,180" },
+    { label: "Average order value", value: "$94" },
+  ],
+  affinities: ["Fitness", "Electronics"],
+  traits: ["Frequent", "Deal-seeker", "Weekend shopper", "Loyal"],
+  persona: ["Fitness enthusiasts"],
+  propensities: [
+    { label: "Likely to uninstall in 14 days", level: "Medium", fill: 0.45, color: "#FFCF5C", face: "😐" },
+    { label: "Likely to purchase in 14 days", level: "High", fill: 0.82, color: "#00C48C", face: "😊" },
+    { label: "Likely to abandon cart in 14 days", level: "Low", fill: 0.2, color: "#FFA26B", face: "😊" },
+    { label: "Likely to add to cart in 7 days", level: "Medium", fill: 0.52, color: "#FFCF5C", face: "😐" },
+  ],
+};
+
+const AARAV: ProfileData = {
+  zenoTab: true,
+  profile: AARAV_PROFILE,
+  activities: [
+    { title: "Order placed - Decathlon", detail: "Bought Kalenji Run Active running shoes. Delivered to the Mumbai address on file.", time: "06:12:08 pm" },
+    { title: "Payment - Amazon", detail: "Bought boAt Rockerz 450 wireless headphones.", time: "01:40:55 pm" },
+    { title: "Subscription Payment - Cult.fit", detail: "Renewed the Elite monthly membership.", time: "09:05:31 am" },
+  ],
+  olderActivities: [{ title: "Return - Myntra", detail: "Returned Nike Dri-FIT training t-shirt, size L.", time: "05:20:14 pm" }],
+  reachability: [
+    { channel: "App push", reach: "yes" },
+    { channel: "Email", reach: "yes", preferred: true },
+    { channel: "In-app", reach: "unknown" },
+    { channel: "SMS", reach: "yes" },
+    { channel: "Web push", reach: "no" },
+    { channel: "WhatsApp", reach: "yes" },
+    { channel: "RCS", reach: "unknown" },
+  ],
+  heatmap: [
+    ["Sun", "LLLLLLLLMMMHHHMMLLL"],
+    ["Mon", "LLLLLLMMLLLLMMHHHLL"],
+    ["Tue", "LLLLLLLMMLLLLMMHHAL"],
+    ["Wed", "LLLLLLLMMHHMMLLLHHL"],
+    ["Thu", "LLLLLLMMMLLLMMMHHLL"],
+    ["Fri", "LLLLLLLLMMLLLHHHHAL"],
+    ["Sat", "MMHHLLLLMMHHHMMMLLL"],
+  ],
+  personal: [
+    ["First name", "Aarav"],
+    ["Last name", "Sharma"],
+    ["Gender", "Male"],
+    ["Date of birth", "March 08, 1994"],
+    ["Age", "32"],
+  ],
+  contact: [
+    ["Email (Primary key)", "aarav.sharma@example.com"],
+    ["Phone", "+91-9820417365"],
+    ["Alternate email", "aarav.s@work-mail.in"],
+  ],
+  location: [
+    ["City", "Mumbai"],
+    ["State", "Maharashtra"],
+    ["Country", "India"],
+    ["Postal code", "400050"],
+  ],
+  custom: [
+    ["Membership tier", "Silver"],
+    ["Loyalty points", "1860"],
+    ["Preferred size", "L"],
+    ["Shoe size", "9"],
+    ["Fit preference", "Athletic"],
+  ],
+  technographics: {
+    iOS: [],
+    Android: [
+      ["GUID", "c41e0b7a-52d8-4f93-9a6e-18b3d7f20c45"],
+      ["Platform", "Android app"],
+      ["Device", "Samsung"],
+      ["Make", "Galaxy S24"],
+      ["Model", "Android 14"],
+      ["App version", "10.1.4"],
+      ["SDK version", "10.2.1"],
+      ["Last app open", "Yesterday"],
+    ],
+    Web: [],
+  },
+  segments: ["Fitness enthusiasts", "Deal seekers", "Email engaged"],
+  journeys: ["Welcome series"],
+  subscribed: ["Product updates newsletter", "Weekly deals"],
+  mergedProfiles: [
+    { id: "5d92a1c7-0e4b-48f3-b7a9-3c60e8d12f74", firstSeen: "Oct 21, 2026 07:30 PM", source: "Web · Chrome on Android", mergedOn: "Nov 02, 2026 10:14 AM", events: 17 },
+    { id: "a73f08e5-b1d2-4c69-8e05-94d7c3a6b218", firstSeen: "Oct 27, 2026 12:48 PM", source: "Android app · Galaxy S24", mergedOn: "Nov 02, 2026 10:14 AM", events: 11 },
+  ],
+  messageHistory: [
+    { channel: "Email", event: "Clicked", time: "Nov 26, 2026 06:30 PM", campaign: "Weekend sale", source: "Campaign", message: "Variant A", destination: "aarav.sharma@example.com" },
+    { channel: "Email", event: "Opened", time: "Nov 26, 2026 06:12 PM", campaign: "Weekend sale", source: "Campaign", message: "Variant A", destination: "aarav.sharma@example.com", anon: "5d92a1c7-0e4b-48f3-b7a9-3c60e8d12f74" },
+    { channel: "SMS", event: "Delivered", time: "Nov 20, 2026 11:00 AM", campaign: "Welcome series", source: "Journey", message: "Step 1", destination: "+91-9820417365" },
+    { channel: "App push", event: "Sent", time: "Nov 14, 2026 08:00 PM", campaign: "New arrivals alert", source: "Campaign", message: "Variant B", destination: "Galaxy S24", anon: "a73f08e5-b1d2-4c69-8e05-94d7c3a6b218" },
+  ],
+};
+
+export const PROFILES: ProfileData[] = [JATIN, AARAV];
