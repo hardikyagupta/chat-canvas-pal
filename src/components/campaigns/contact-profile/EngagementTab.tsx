@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { type Reach } from "./profile.data";
 import { useProfile } from "./ProfileContext";
+import ActivityFeedCard from "./ActivityFeedCard";
 import EngagementInsights from "./EngagementInsights";
 import MessageHistoryCard from "./MessageHistoryCard";
 import { ActivityList, Card, CHANNEL_ICONS } from "./shared";
@@ -120,65 +121,74 @@ export default function EngagementTab() {
       {/* Contacts with their own Zeno intelligence tab show these there instead. */}
       {!d.zenoTab && <EngagementInsights />}
 
-      <section
-        id="profile-timeline"
-        className="scroll-mt-4 rounded-lg border border-[#DDE2EE] bg-white shadow-[0px_5px_10px_0px_rgba(23,23,58,0.05)]"
-      >
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2EE] px-6 py-3">
-          <h2 className="font-manrope text-base font-bold text-[#17173A]">
-            Timeline
-          </h2>
-          <div className="flex items-center gap-2">
-            <label className="flex h-8 w-[260px] items-center gap-2 rounded-[8px] border border-[#DDE2EE] bg-white px-3 focus-within:border-[#2F68E5]">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search timeline"
-                className="min-w-0 flex-1 bg-transparent font-manrope text-[13px] text-[#17173A] outline-none placeholder:text-[#9494AE]"
-              />
-              <Search className="h-4 w-4 text-[#6F6F8D]" strokeWidth={1.8} />
-            </label>
-            <IconButton
-              label="Filter timeline"
-              onClick={() => toast("Timeline filters will open here.")}
-            >
-              <ListFilter className="h-4 w-4" strokeWidth={1.8} />
-            </IconButton>
-            <IconButton
-              label="Pick dates"
-              onClick={() => toast("The date picker will open here.")}
-            >
-              <Calendar className="h-4 w-4" strokeWidth={1.8} />
-            </IconButton>
-          </div>
-        </header>
-        <div className="px-6 py-4">
-          <p className="mb-3 font-manrope text-xs text-[#6F6F8D]">
-            Upcoming activities
-          </p>
-          {timeline.length ? (
-            <ActivityList items={timeline} />
-          ) : (
-            <p className="py-6 text-center font-manrope text-sm text-[#6F6F8D]">
-              No activity matches “{query}”.
-            </p>
-          )}
-          {!q && (
-            <button
-              type="button"
-              onClick={() => setMore((m) => !m)}
-              className="mt-4 flex items-center gap-1 font-manrope text-[13px] font-semibold text-[#2F68E5] hover:underline"
-            >
-              {more ? "View less" : "View more"}
-              <ChevronDown
-                className={`h-3.5 w-3.5 ${more ? "rotate-180" : ""}`}
-              />
-            </button>
-          )}
-        </div>
-      </section>
+      {d.combinedActivity ? (
+        <ActivityFeedCard />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section
+            id="profile-timeline"
+            className="min-w-0 scroll-mt-4 rounded-lg border border-[#DDE2EE] bg-white shadow-[0px_5px_10px_0px_rgba(23,23,58,0.05)]"
+          >
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2EE] px-6 py-3">
+              <h2 className="font-manrope text-base font-bold text-[#17173A]">
+                Timeline
+              </h2>
+              <div className="flex items-center gap-2">
+                <label className="flex h-8 w-[260px] items-center gap-2 rounded-[8px] border border-[#DDE2EE] bg-white px-3 focus-within:border-[#2F68E5]">
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search timeline"
+                    className="min-w-0 flex-1 bg-transparent font-manrope text-[13px] text-[#17173A] outline-none placeholder:text-[#9494AE]"
+                  />
+                  <Search
+                    className="h-4 w-4 text-[#6F6F8D]"
+                    strokeWidth={1.8}
+                  />
+                </label>
+                <IconButton
+                  label="Filter timeline"
+                  onClick={() => toast("Timeline filters will open here.")}
+                >
+                  <ListFilter className="h-4 w-4" strokeWidth={1.8} />
+                </IconButton>
+                <IconButton
+                  label="Pick dates"
+                  onClick={() => toast("The date picker will open here.")}
+                >
+                  <Calendar className="h-4 w-4" strokeWidth={1.8} />
+                </IconButton>
+              </div>
+            </header>
+            <div className="px-6 py-4">
+              <p className="mb-3 font-manrope text-xs text-[#6F6F8D]">
+                Upcoming activities
+              </p>
+              {timeline.length ? (
+                <ActivityList items={timeline} />
+              ) : (
+                <p className="py-6 text-center font-manrope text-sm text-[#6F6F8D]">
+                  No activity matches “{query}”.
+                </p>
+              )}
+              {!q && (
+                <button
+                  type="button"
+                  onClick={() => setMore((m) => !m)}
+                  className="mt-4 flex items-center gap-1 font-manrope text-[13px] font-semibold text-[#2F68E5] hover:underline"
+                >
+                  {more ? "View less" : "View more"}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 ${more ? "rotate-180" : ""}`}
+                  />
+                </button>
+              )}
+            </div>
+          </section>
 
-      <MessageHistoryCard />
+          <MessageHistoryCard />
+        </div>
+      )}
     </div>
   );
 }

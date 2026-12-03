@@ -813,6 +813,39 @@
   to { --snake-angle: 360deg; }
 }
 
+/* Subtle ring for gradient AI cards: a soft blue highlight travels the 1px
+   border of the card while its static gradient border stays visible. Reuses
+   --snake-angle / snakeSpin from the Ask co-marketer snake border. */
+.ai-card-snake {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--snake-angle),
+    transparent 0deg,
+    transparent 250deg,
+    rgba(47, 104, 229, 0) 275deg,
+    #2F68E5 335deg,
+    #7FA2F2 352deg,
+    rgba(47, 104, 229, 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: snakeSpin 4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-card-snake { animation: none; opacity: 0; }
+}
+
 /* Decisioning empty-state flow diagram ---------------------------------- */
 
 /* A single bright pulse that RELAYS through the decisioning path in order —

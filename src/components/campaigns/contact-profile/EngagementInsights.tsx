@@ -20,65 +20,77 @@ const HEAT_GRID =
   "grid grid-cols-[40px_repeat(19,minmax(0,1fr))] items-center gap-1.5";
 const sub = "font-manrope text-sm font-bold text-[#17173A]";
 
-/** "Most active" heatmap and "Zeno intelligence" summary, shared by the Engagement and Zeno intelligence tabs. */
+/** Peak-hour label, day-by-hour heatmap and legend for the current contact. */
+export function ActivityHeatmap({ showPeak = true }: { showPeak?: boolean }) {
+  const d = useProfile();
+  return (
+    <>
+      {showPeak && (
+        <p className="mb-3 font-manrope text-base font-bold text-[#2F68E5]">
+          Wednesday, 12-2 pm
+        </p>
+      )}
+      <div className={HEAT_GRID}>
+        {HOURS.map(([h, col]) => (
+          <span
+            key={h}
+            className="whitespace-nowrap text-center font-manrope text-[11px] text-[#17173A]"
+            style={{ gridColumn: col + 1, gridRow: 1 }}
+          >
+            {h}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-col gap-1.5">
+        {d.heatmap.map(([day, cells]) => (
+          <div key={day} className={HEAT_GRID}>
+            <span className="font-manrope text-[11px] text-[#17173A]">
+              {day}
+            </span>
+            {cells.split("").map((c, i) => (
+              <span
+                key={i}
+                className="aspect-square max-h-5 rounded-[2px]"
+                style={{ background: HEAT[c] }}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex justify-center gap-8">
+        {[
+          ["Low", HEAT.L],
+          ["Medium", HEAT.M],
+          ["High", HEAT.H],
+        ].map(([label, color]) => (
+          <span
+            key={label}
+            className="flex items-center gap-2 font-manrope text-[11px] text-[#17173A]"
+          >
+            <span
+              className="size-4 rounded-[2px]"
+              style={{ background: color }}
+            />{" "}
+            {label}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** "Activity patterns" heatmap and "Engagement insights" summary, shared by the Engagement and Zeno intelligence tabs. */
 export default function EngagementInsights() {
   const d = useProfile();
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card icon={<Clock className="h-4 w-4" />} title="Most active">
-        <p className="mb-3 font-manrope text-base font-bold text-[#2F68E5]">
-          Wednesday, 12-2 pm
-        </p>
-        <div className={HEAT_GRID}>
-          {HOURS.map(([h, col]) => (
-            <span
-              key={h}
-              className="whitespace-nowrap text-center font-manrope text-[11px] text-[#17173A]"
-              style={{ gridColumn: col + 1, gridRow: 1 }}
-            >
-              {h}
-            </span>
-          ))}
-        </div>
-        <div className="mt-2 flex flex-col gap-1.5">
-          {d.heatmap.map(([day, cells]) => (
-            <div key={day} className={HEAT_GRID}>
-              <span className="font-manrope text-[11px] text-[#17173A]">
-                {day}
-              </span>
-              {cells.split("").map((c, i) => (
-                <span
-                  key={i}
-                  className="aspect-square max-h-5 rounded-[2px]"
-                  style={{ background: HEAT[c] }}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex justify-center gap-8">
-          {[
-            ["Low", HEAT.L],
-            ["Medium", HEAT.M],
-            ["High", HEAT.H],
-          ].map(([label, color]) => (
-            <span
-              key={label}
-              className="flex items-center gap-2 font-manrope text-[11px] text-[#17173A]"
-            >
-              <span
-                className="size-4 rounded-[2px]"
-                style={{ background: color }}
-              />{" "}
-              {label}
-            </span>
-          ))}
-        </div>
+      <Card icon={<Clock className="h-4 w-4" />} title="Activity patterns">
+        <ActivityHeatmap />
       </Card>
 
       <Card
         icon={<img src={sparkle} alt="" className="h-4 w-4" />}
-        title="Zeno intelligence"
+        title="Engagement insights"
         bodyClassName="flex flex-col gap-5"
       >
         <div>
