@@ -6,6 +6,8 @@ import {
   List,
   MailCheck,
   MapPin,
+  Monitor,
+  Globe,
   SlidersHorizontal,
   Smartphone,
   Users,
@@ -13,6 +15,12 @@ import {
 import { IconJourney } from "@/components/campaigns/EngageL2";
 import { useProfile } from "./ProfileContext";
 import { Card, Fields } from "./shared";
+
+import {
+  AndroidIcon,
+  AppleIcon,
+} from "@/components/campaigns/campaign-creation/PlatformIcons";
+import type { Device } from "./profile.data";
 
 const PLATFORMS = ["iOS", "Android", "Web"] as const;
 
@@ -25,11 +33,39 @@ function Tag({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   );
 }
 
+function DeviceStrip({ device }: { device: Device }) {
+  const ic = "h-[16px] w-[16px] text-[#6F6F8D]";
+  const icon =
+    device.os === "android" ? (
+      <AndroidIcon className={ic} />
+    ) : device.os === "ios" ? (
+      <AppleIcon className={ic} />
+    ) : device.os === "windows" ? (
+      <Monitor className={ic} />
+    ) : (
+      <Globe className={ic} />
+    );
+  return (
+    <div className="flex items-start gap-3 rounded-lg bg-[#F4F8FF] px-3 py-3">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white">
+        {icon}
+      </span>
+      <div className="min-w-0 font-manrope">
+        <p className="text-[13px] font-bold text-[#17173A]">{device.title}</p>
+        <p className="mt-0.5 break-all text-xs text-[#6F6F8D]">
+          GUID: {device.guid}
+        </p>
+        <p className="mt-0.5 text-xs text-[#6F6F8D]">{device.added}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function PropertiesTab() {
   const d = useProfile();
   // Open on the first platform this contact has a device for.
   const [platform, setPlatform] = useState<(typeof PLATFORMS)[number]>(
-    PLATFORMS.find((p) => d.technographics[p].length) ?? "iOS",
+    PLATFORMS.find((p) => (d.devices ?? d.technographics)[p].length) ?? "iOS",
   );
   const device = d.technographics[platform];
   const icon = "h-4 w-4";
@@ -64,7 +100,19 @@ export default function PropertiesTab() {
               </button>
             ))}
           </div>
-          {device.length ? (
+          {d.devices ? (
+            <div className="flex flex-col gap-2">
+              {d.devices[platform].length ? (
+                d.devices[platform].map((dev) => (
+                  <DeviceStrip key={dev.guid} device={dev} />
+                ))
+              ) : (
+                <p className="py-4 font-manrope text-[13px] text-[#6F6F8D]">
+                  No {platform} device data for this contact.
+                </p>
+              )}
+            </div>
+          ) : device.length ? (
             <Fields rows={device} />
           ) : (
             <p className="py-4 font-manrope text-[13px] text-[#6F6F8D]">

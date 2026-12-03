@@ -4,12 +4,11 @@ import { CircleUser, PlayCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import ChatInterface, { type SeededTopic } from "@/components/ChatInterface";
 import CoMarketerButton from "@/components/campaigns/CoMarketerButton";
-import EngagementInsights from "./EngagementInsights";
 import EngagementTab from "./EngagementTab";
 import MergedProfilesPanel from "./MergedProfilesPanel";
 import OverviewTab from "./OverviewTab";
 import PropertiesTab from "./PropertiesTab";
-import ZenoProfileCard from "./ZenoProfileCard";
+import ZenoVariations from "./ZenoVariations";
 import { ProfileProvider } from "./ProfileContext";
 import type { ProfileData } from "./profile.data";
 
@@ -83,16 +82,13 @@ export default function ProfileOverlay({
                   </Dialog.Title>
                 </div>
                 <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toast("The customer profiles walkthrough will play here.")
-                    }
-                    className="flex items-center gap-2 font-manrope text-xs font-bold text-[#2F68E5] hover:underline"
-                  >
-                    <PlayCircle className="h-5 w-5" strokeWidth={1.8} />
-                    Make most out of customer profiles
-                  </button>
+                  <CoMarketerButton
+                    label="Ask Zeno about this customer"
+                    onClick={() => {
+                      setChatOpen(true);
+                    }}
+                    className="shrink-0"
+                  />
                   <Dialog.Close
                     aria-label="Close"
                     className="grid size-8 place-items-center rounded-[8px] border border-[#DDE2EE] text-[#6F6F8D] hover:bg-[#F4F8FF] hover:text-[#17173A]"
@@ -121,13 +117,16 @@ export default function ProfileOverlay({
                     </button>
                   ))}
                 </nav>
-                <CoMarketerButton
-                  label="Ask Zeno about this customer"
-                  onClick={() => {
-                    setChatOpen(true);
-                  }}
-                  className="mb-1.5 shrink-0"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    toast("The customer profiles walkthrough will play here.")
+                  }
+                  className="mb-2.5 flex shrink-0 items-center gap-2 font-manrope text-xs font-bold text-[#2F68E5] hover:underline"
+                >
+                  <PlayCircle className="h-5 w-5" strokeWidth={1.8} />
+                  Make most out of customer profiles
+                </button>
               </div>
             </header>
 
@@ -144,12 +143,7 @@ export default function ProfileOverlay({
                     }}
                   />
                 )}
-                {tab === "Zeno intelligence" && (
-                  <div className="flex flex-col gap-6">
-                    <EngagementInsights />
-                    <ZenoProfileCard />
-                  </div>
-                )}
+                {tab === "Zeno intelligence" && <ZenoVariations />}
                 {tab === "Engagement" && <EngagementTab />}
                 {tab === "User properties" && <PropertiesTab />}
               </div>

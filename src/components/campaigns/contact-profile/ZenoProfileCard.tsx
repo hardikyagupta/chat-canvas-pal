@@ -49,7 +49,7 @@ function Gauge({
   );
 }
 
-/** Affinities, traits, key propensity and persona. "View insights" shows only when a handler is given. */
+/** Interests, traits, predicted behaviours and persona. "View insights" shows only when a handler is given. */
 export default function ZenoProfileCard({
   onViewInsights,
 }: {
@@ -59,7 +59,7 @@ export default function ZenoProfileCard({
   return (
     <Card
       icon={<img src={sparkle} alt="" className="h-4 w-4" />}
-      title="Zeno intelligence"
+      title="Customer insights"
       action={
         onViewInsights && (
           <LinkButton onClick={onViewInsights}>
@@ -70,7 +70,7 @@ export default function ZenoProfileCard({
       bodyClassName="flex flex-col gap-6"
     >
       <div>
-        <h3 className={heading}>Affinities</h3>
+        <h3 className={heading}>Interests</h3>
         <div className="flex flex-wrap gap-2">
           {d.profile.affinities.map((a) => (
             <span
@@ -83,7 +83,7 @@ export default function ZenoProfileCard({
         </div>
       </div>
       <div>
-        <h3 className={heading}>User traits</h3>
+        <h3 className={heading}>Customer traits</h3>
         <div className="flex flex-wrap gap-2">
           {d.profile.traits.map((t) => (
             <span key={t} className={neutralChip}>
@@ -93,7 +93,7 @@ export default function ZenoProfileCard({
         </div>
       </div>
       <div>
-        <h3 className={heading}>Key propensity</h3>
+        <h3 className={heading}>Predicted behaviours</h3>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {d.profile.propensities.map((p) => (
             <figure
@@ -114,7 +114,7 @@ export default function ZenoProfileCard({
         </div>
       </div>
       <div>
-        <h3 className={heading}>Persona</h3>
+        <h3 className={heading}>Customer persona</h3>
         <div className="flex flex-wrap gap-2">
           {d.profile.persona.map((p) => (
             <span key={p} className={neutralChip}>

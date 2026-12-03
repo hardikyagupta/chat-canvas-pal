@@ -52,7 +52,7 @@ export default function MessageHistoryCard() {
         Events are shown for the past 30 days.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left font-manrope">
+        <table className="w-full min-w-[640px] text-left font-manrope">
           <thead>
             <tr className="border-b border-[#DDE2EE]">
               {COLUMNS.map((c) => (
