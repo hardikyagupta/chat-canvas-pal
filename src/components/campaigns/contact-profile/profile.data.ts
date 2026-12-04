@@ -412,6 +412,17 @@ type Activity = {
 };
 
 type ZenoTone = "red" | "amber" | "green";
+/** A score in "What Zeno is basing this on", with signed factors (positive raises it). */
+export type BasisScore = {
+  label: string;
+  subtitle: string;
+  value: string;
+  confidence: "High" | "Medium" | "Low";
+  /** Shows the value in the warning colour. */
+  alert?: boolean;
+  /** Why, in a marketer's words. A `{ campaign }` part links to that campaign. */
+  why: (string | { campaign: string })[];
+};
 /** What the Zeno intelligence tab shows for one contact, in every variation. */
 export type ZenoInsights = {
   read: { summary: string; grounded: { text: string; source: string }[] };
@@ -447,6 +458,13 @@ export type ZenoInsights = {
   channel: { name: string; note: string };
   strategy: { title: string; text: string };
   drivers: string[];
+  /** When set, the tab shows Variation 1 and an evidence-led Variation 2 only. */
+  basis?: {
+    scores: BasisScore[];
+    affinities: { label: string; value: number }[];
+    channels: { label: string; value: number }[];
+    bestTimes: string[];
+  };
 };
 
 /** Everything the profile overlay shows for one contact. */
@@ -1100,6 +1118,61 @@ const PRIYA_ZENO: ZenoInsights = {
     "Clicked the Skincare week email",
     "Most active on weekday mornings",
   ],
+  basis: {
+    scores: [
+      {
+        label: "Conversion",
+        subtitle: "Purchase · 14 days",
+        value: "55%",
+        confidence: "Medium",
+        why: [
+          "She is likely to buy soon as she adds items to her cart often, but she leaves about half her carts without checking out.",
+        ],
+      },
+      {
+        label: "Retention risk",
+        subtitle: "Lapse risk · 30 days",
+        value: "20%",
+        confidence: "High",
+        why: [
+          "The risk is low as she ordered recently (Dec 1) and also interacted with the ",
+          { campaign: "Skincare week" },
+          " email campaign.",
+        ],
+      },
+      {
+        label: "Value",
+        subtitle: "Predicted value · 12 months",
+        value: "$3,450",
+        confidence: "Medium",
+        why: [
+          "Her value is high as she is a Gold tier member with 3,240 loyalty points, though her orders are smaller than average ($78).",
+        ],
+      },
+      {
+        label: "Incentive sensitivity",
+        subtitle: "Discount need",
+        value: "24%",
+        confidence: "Medium",
+        why: [
+          "She rarely needs a discount as she sticks to a few beauty brands, though she came back after the ",
+          { campaign: "Cart reminder" },
+          " push campaign (Nov 28).",
+        ],
+      },
+    ],
+    affinities: [
+      { label: "Skincare", value: 86 },
+      { label: "Home decor", value: 64 },
+      { label: "Wellness", value: 48 },
+    ],
+    channels: [
+      { label: "Email", value: 58 },
+      { label: "App push", value: 41 },
+      { label: "WhatsApp", value: 35 },
+    ],
+    bestTimes: ["Weekday morning · 10 am–12 pm", "Friday evening · 7–9 pm"],
+  },
 };
 
 const PRIYA: ProfileData = {
