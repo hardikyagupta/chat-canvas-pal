@@ -25,8 +25,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Card } from "./shared";
+import { toast } from "sonner";
 import { useProfile } from "./ProfileContext";
-import type { ZenoInsights } from "./profile.data";
+import type { BasisScore, ZenoInsights } from "./profile.data";
 
 const VARIATIONS = ["Variation 1", "Variation 2", "Variation 3", "Variation 4"];
 
@@ -98,19 +99,27 @@ function Section({
   question,
   children,
   className,
+  action,
 }: {
   icon: ReactNode;
   title: string;
   question: string;
   children: ReactNode;
   className?: string;
+  /** Extra control at the right end of the header. */
+  action?: ReactNode;
 }) {
   return (
     <Card
       icon={Icon}
       title={title}
       className={className}
-      action={<InfoTip text={question} />}
+      action={
+        <>
+          <InfoTip text={question} />
+          {action && <span className="ml-auto">{action}</span>}
+        </>
+      }
       bodyClassName="flex flex-col gap-4"
     >
       {children}
@@ -390,39 +399,44 @@ const PREDICTION_LABELS = [
   "Offer response probability",
 ];
 
+/** "Zeno's read on this customer": a plain-language summary and the facts behind it. */
+function ZenoRead({ z }: { z: ZenoInsights }) {
+  return (
+    <section className="rounded-xl border border-[#DDE2EE] bg-white p-5 font-manrope">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-[#2F68E5]" strokeWidth={1.8} />
+          <h3 className="text-sm font-bold text-[#17173A]">
+            Zeno's read on this customer
+          </h3>
+        </div>
+        <span className="text-xs text-[#6F6F8D]">
+          Written from {z.read.grounded.length} sources · 2 h ago
+        </span>
+      </div>
+      <p className="mt-4 text-lg font-medium leading-relaxed text-[#17173A]">
+        {z.read.summary}
+      </p>
+      <p className="mt-5 text-xs text-[#6F6F8D]">Grounded in</p>
+      <div className="mt-2 grid gap-3 md:grid-cols-3">
+        {z.read.grounded.map((g) => (
+          <div
+            key={g.text}
+            className="rounded-lg border border-[#DDE2EE] px-3 py-2.5"
+          >
+            <p className="text-[13px] text-[#17173A]">{g.text}</p>
+            <p className="mt-0.5 text-xs text-[#6F6F8D]">Source: {g.source}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Variation2({ z }: { z: ZenoInsights }) {
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-xl border border-[#DDE2EE] bg-white p-5 font-manrope">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#2F68E5]" strokeWidth={1.8} />
-            <h3 className="text-sm font-bold text-[#17173A]">
-              Zeno's read on this customer
-            </h3>
-          </div>
-          <span className="text-xs text-[#6F6F8D]">
-            Written from {z.read.grounded.length} sources · 2 h ago
-          </span>
-        </div>
-        <p className="mt-4 text-lg font-medium leading-relaxed text-[#17173A]">
-          {z.read.summary}
-        </p>
-        <p className="mt-5 text-xs text-[#6F6F8D]">Grounded in</p>
-        <div className="mt-2 grid gap-3 md:grid-cols-3">
-          {z.read.grounded.map((g) => (
-            <div
-              key={g.text}
-              className="rounded-lg border border-[#DDE2EE] px-3 py-2.5"
-            >
-              <p className="text-[13px] text-[#17173A]">{g.text}</p>
-              <p className="mt-0.5 text-xs text-[#6F6F8D]">
-                Source: {g.source}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ZenoRead z={z} />
       <Section
         icon={<BarChart3 className={icon} />}
         title="Predictions"
@@ -658,14 +672,191 @@ function Variation4({ z }: { z: ZenoInsights }) {
   );
 }
 
+/** One prediction, its confidence and a plain sentence on why; campaign names link out. */
+function BasisCard({ c }: { c: BasisScore }) {
+  return (
+    <div className="flex min-w-0 flex-col rounded-xl border border-[#DDE2EE] bg-white p-5 font-manrope">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-xs font-bold uppercase tracking-wide text-[#6F6F8D]">
+          {c.label}
+        </p>
+        <span className="shrink-0 rounded-full border border-[#B9CBF7] bg-[#EDF1FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2F68E5]">
+          {c.confidence} confidence
+        </span>
+      </div>
+      <p className="mt-2 text-[13px] text-[#17173A]">{c.subtitle}</p>
+      <p
+        className="mt-1 text-3xl font-bold"
+        style={{ color: c.alert ? "#B4472A" : "#2F68E5" }}
+      >
+        {c.value}
+      </p>
+      <p className="mt-3 border-t border-[#DDE2EE] pt-3 text-[13px] leading-5 text-[#17173A]">
+        {c.why.map((part, i) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <button
+              key={i}
+              type="button"
+              onClick={() =>
+                toast(`The ${part.campaign} campaign will open here.`)
+              }
+              className="font-semibold text-[#2F68E5] underline-offset-2 hover:underline"
+            >
+              {part.campaign}
+            </button>
+          ),
+        )}
+      </p>
+    </div>
+  );
+}
+
+function BarRow({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: number;
+  color: string;
+}) {
+  return (
+    <li className="grid grid-cols-[140px_1fr_44px] items-center gap-4 font-manrope text-[13px] text-[#17173A]">
+      <span className="truncate">{label}</span>
+      <span className="h-2 rounded-full bg-[#EEF1F7]">
+        <span
+          className="block h-full rounded-full"
+          style={{ width: `${value}%`, background: color }}
+        />
+      </span>
+      <span className="text-right">{value}%</span>
+    </li>
+  );
+}
+
+/** Read, recommended action, the evidence behind the scores, then affinities and timing. */
+function VariationBasis({ z }: { z: ZenoInsights }) {
+  const [showPattern, setShowPattern] = useState(false);
+  const b = z.basis!;
+  return (
+    <div className="flex flex-col gap-6">
+      <ZenoRead z={z} />
+
+      <AiActionSection
+        heading="Recommended next action"
+        question="What to do."
+        title={z.action.title}
+        description={z.action.description}
+        meta={
+          <>
+            <span className={muted}>Reason:</span>
+            {z.action.reasons.map((r) => (
+              <Pill key={r} tone="white">
+                {r}
+              </Pill>
+            ))}
+          </>
+        }
+      />
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="font-manrope text-base font-bold text-[#17173A]">
+              What Zeno is basing this on
+            </h2>
+            <InfoTip text="The predictions behind the recommendation and why Zeno made each one." />
+          </div>
+        </div>
+        <div className={grid4}>
+          {b.scores.map((c) => (
+            <BasisCard key={c.label} c={c} />
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section
+          icon={<Heart className={icon} />}
+          title="Affinities"
+          question="What this customer buys and browses most."
+          action={
+            <span className={muted}>
+              Top {b.affinities.length} · confidence medium
+            </span>
+          }
+        >
+          <ul className="flex flex-col gap-3">
+            {b.affinities.map((a) => (
+              <BarRow
+                key={a.label}
+                label={a.label}
+                value={a.value}
+                color="#3F6FE0"
+              />
+            ))}
+          </ul>
+        </Section>
+
+        <Section
+          icon={<CalendarClock className={icon} />}
+          title="Channel and timing"
+          question="Where and when this customer responds best."
+          action={
+            <button
+              type="button"
+              onClick={() => setShowPattern((v) => !v)}
+              className="font-manrope text-xs font-bold text-[#2F68E5] hover:underline"
+            >
+              {showPattern ? "Hide activity pattern" : "View activity pattern"}
+            </button>
+          }
+        >
+          <ul className="flex flex-col gap-3">
+            {b.channels.map((c) => (
+              <BarRow
+                key={c.label}
+                label={c.label}
+                value={c.value}
+                color="#3FA06B"
+              />
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={muted}>Best times</span>
+            {b.bestTimes.map((t) => (
+              <span
+                key={t}
+                className="rounded-full bg-[#F0F0F4] px-3 py-1 font-manrope text-xs font-medium text-[#17173A]"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+          {showPattern && (
+            <div className="border-t border-[#DDE2EE] pt-4">
+              <ActivityHeatmap showPeak={false} />
+            </div>
+          )}
+        </Section>
+      </div>
+    </div>
+  );
+}
+
 const BODY = [Variation1, Variation2, Variation3, Variation4];
+/** Contacts with a basis view get just two layouts. */
+const BASIS_BODY = [Variation1, VariationBasis];
 
 /** Zeno intelligence tab: four layouts of the same insights, to compare side by side. */
 export default function ZenoVariations() {
   const [active, setActive] = useState(0);
-  const Body = BODY[active];
   const z = useProfile().zeno;
   if (!z) return null;
+  const bodies = z.basis ? BASIS_BODY : BODY;
+  const Body = bodies[active] ?? bodies[0];
   return (
     <div className="flex flex-col gap-6">
       <div
@@ -673,7 +864,7 @@ export default function ZenoVariations() {
         aria-label="Zeno intelligence variation"
         className="flex gap-6 border-b border-[#DDE2EE]"
       >
-        {VARIATIONS.map((v, i) => (
+        {VARIATIONS.slice(0, bodies.length).map((v, i) => (
           <button
             key={v}
             type="button"
